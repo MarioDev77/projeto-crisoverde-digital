@@ -1,0 +1,180 @@
+/* ==========================================================================
+   Crisoverde Digital — efeito "glass" (vidro) nas barras e botões
+   Camada de sobreposição: carregada por último, só troca fundo, borda, brilho e
+   desfoque. Cores de texto, tamanhos, espaçamentos e animações continuam os de style.css.
+   Para desligar o efeito, remova o import de glass.css em src/main.jsx.
+   ========================================================================== */
+
+:root {
+  --glass-blur: blur(16px) saturate(165%);
+  --glass-edge: inset 0 1px 0 rgba(255, 255, 255, .42), inset 0 -1px 0 rgba(255, 255, 255, .08);
+  --glass-edge-strong: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -1px 0 rgba(255, 255, 255, .12);
+}
+
+/* ── BARRAS ─────────────────────────────────────────────────────────────── */
+
+/* Navbar sobre o hero (escuro): vidro fumê com brilho no topo */
+.navbar:not(.scrolled) .nav-inner {
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, .20) 0%, rgba(255, 255, 255, .05) 55%, rgba(255, 255, 255, .10) 100%),
+    rgba(5, 28, 20, .42);
+  border: 1px solid rgba(255, 255, 255, .30);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  box-shadow: var(--glass-edge), 0 10px 34px rgba(0, 0, 0, .28);
+}
+
+/* Navbar depois de rolar (fundo claro): vidro leitoso */
+.navbar.scrolled {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, .55), rgba(247, 246, 240, .50));
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-bottom: 1px solid rgba(255, 255, 255, .65);
+  box-shadow: inset 0 -1px 0 rgba(14, 56, 39, .08), 0 8px 28px rgba(14, 56, 39, .10);
+}
+
+/* Menu mobile */
+.nav-mobile {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .62), rgba(247, 246, 240, .58));
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border-top: 1px solid rgba(255, 255, 255, .6);
+}
+
+/* Botão hambúrguer (só aparece no mobile) */
+.nav-menu-btn {
+  padding: 10px 9px;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .12);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
+}
+.navbar.scrolled .nav-menu-btn { border-color: rgba(14, 56, 39, .14); background: rgba(255, 255, 255, .45); }
+
+/* Link "Crisomoeda" da navbar */
+.nav-cta {
+  background: rgba(255, 255, 255, .10);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-edge);
+}
+.navbar.scrolled .nav-cta { background: rgba(23, 107, 69, .10); }
+.nav-cta:hover { background: rgba(255, 255, 255, .22); }
+.navbar.scrolled .nav-cta:hover { background: rgba(23, 107, 69, .20); }
+
+/* ── BOTÕES ─────────────────────────────────────────────────────────────── */
+
+.btn,
+.cb-btn,
+.cvd-cta-btn,
+.cvd-modal-ig,
+.social-link,
+.cv-skip {
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+/* Principal no hero e CTA da CRISO.IA (verde de destaque) */
+.btn-primary,
+.cb-btn {
+  background: linear-gradient(180deg, rgba(128, 210, 165, .94), rgba(95, 174, 135, .80));
+  border-color: rgba(255, 255, 255, .45);
+  box-shadow: var(--glass-edge-strong), 0 8px 22px rgba(0, 0, 0, .18);
+}
+.btn-primary:hover,
+.cb-btn:hover {
+  background: linear-gradient(180deg, rgba(150, 224, 182, .98), rgba(116, 195, 154, .88));
+  box-shadow: var(--glass-edge-strong), 0 12px 28px rgba(0, 0, 0, .22);
+}
+
+/* Principal fora do hero (fundo claro): verde institucional em vidro */
+section:not(.hero) .btn-primary {
+  background: linear-gradient(180deg, rgba(34, 135, 88, .92), rgba(23, 107, 69, .82));
+  border-color: rgba(255, 255, 255, .40);
+  box-shadow: var(--glass-edge-strong), 0 8px 22px rgba(23, 107, 69, .28);
+}
+section:not(.hero) .btn-primary:hover {
+  background: linear-gradient(180deg, rgba(27, 118, 76, .96), rgba(19, 89, 57, .90));
+}
+
+/* Secundários */
+.btn-outline {
+  background: rgba(255, 255, 255, .10);
+  border-color: rgba(255, 255, 255, .38);
+  box-shadow: var(--glass-edge), 0 6px 18px rgba(0, 0, 0, .14);
+}
+.btn-outline:hover { background: rgba(95, 174, 135, .16); }
+
+.btn-gold {
+  background: linear-gradient(180deg, rgba(216, 168, 62, .20), rgba(216, 168, 62, .08));
+  border-color: rgba(216, 168, 62, .55);
+  box-shadow: var(--glass-edge), 0 6px 18px rgba(0, 0, 0, .14);
+}
+.btn-gold:hover { background: linear-gradient(180deg, rgba(216, 168, 62, .30), rgba(216, 168, 62, .14)); }
+
+.btn-crisomoeda {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .92), rgba(255, 255, 255, .74));
+  border-color: rgba(255, 255, 255, .8);
+  box-shadow: var(--glass-edge-strong), 0 8px 22px rgba(14, 56, 39, .16);
+}
+.btn-crisomoeda:hover { background: linear-gradient(180deg, rgba(235, 247, 240, .96), rgba(220, 239, 228, .86)); }
+
+/* Pílulas da galeria de vídeos, modal e redes sociais */
+.cvd-cta-btn {
+  background: rgba(255, 255, 255, .08);
+  border-color: rgba(255, 255, 255, .30);
+  box-shadow: var(--glass-edge);
+}
+.cvd-cta-btn:hover { background: rgba(255, 255, 255, .16); }
+.cvd-cta-gold { background: rgba(216, 168, 62, .12); }
+.cvd-cta-gold:hover { background: rgba(216, 168, 62, .22); }
+
+.cvd-modal-ig { box-shadow: var(--glass-edge); }
+
+.social-link { background: rgba(255, 255, 255, .06); box-shadow: var(--glass-edge); }
+
+/* Pular abertura (já era translúcido) */
+.cv-skip { box-shadow: var(--glass-edge); }
+
+/* Botões de play sobre as miniaturas: vidro claro, ícone verde escuro */
+.cvd-play-btn,
+.cvd-thumb-play {
+  background: rgba(255, 255, 255, .50);
+  border: 1px solid rgba(255, 255, 255, .65);
+  -webkit-backdrop-filter: blur(12px) saturate(170%);
+  backdrop-filter: blur(12px) saturate(170%);
+  box-shadow: var(--glass-edge-strong), 0 6px 20px rgba(0, 0, 0, .25);
+}
+
+/* Botão flutuante da CRISO.IA */
+.cv-widget-btn {
+  background: rgba(8, 80, 65, .55);
+  border: 1px solid rgba(255, 255, 255, .38);
+  -webkit-backdrop-filter: blur(14px) saturate(170%);
+  backdrop-filter: blur(14px) saturate(170%);
+  box-shadow: var(--glass-edge), 0 6px 26px rgba(8, 80, 65, .45);
+}
+
+/* ── FALLBACKS ──────────────────────────────────────────────────────────── */
+
+/* Navegadores sem backdrop-filter: fundos mais opacos para manter a leitura */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .navbar:not(.scrolled) .nav-inner { background: rgba(5, 28, 20, .88); }
+  .navbar.scrolled, .nav-mobile { background: rgba(247, 246, 240, .96); }
+  .cv-widget-btn { background: #085041; }
+  .cvd-play-btn, .cvd-thumb-play { background: rgba(255, 255, 255, .9); }
+}
+
+/* Quem pede menos transparência (acessibilidade): sem desfoque, fundos sólidos */
+@media (prefers-reduced-transparency: reduce) {
+  .navbar:not(.scrolled) .nav-inner { background: rgba(5, 28, 20, .92); }
+  .navbar.scrolled, .nav-mobile { background: rgba(247, 246, 240, .98); }
+  .navbar *, .btn, .cb-btn, .cvd-cta-btn, .cvd-modal-ig, .social-link, .cv-skip,
+  .cvd-play-btn, .cvd-thumb-play, .cv-widget-btn, .navbar, .nav-mobile, .nav-inner {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}
