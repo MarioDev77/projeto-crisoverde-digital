@@ -22,6 +22,17 @@
 /* O hero só começa a entrar quando a vinheta sai */
 html.cv-intro-active [data-in] { animation-play-state: paused; }
 
+/* Antes de o React montar a vinheta, o fundo verde-escuro já cobre a página (evita o flash do site).
+   A classe cv-intro-active sai quando a vinheta começa a dissolver ou na rede de segurança de 2,2 s do guard. */
+html.cv-intro-active body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 2147482999;
+  background: var(--cv-bg);
+  pointer-events: none;
+}
+
 /* Já vista na sessão / movimento reduzido: o snippet do <head> adiciona esta classe antes da pintura */
 html.cv-intro-skip #cv-intro { display: none !important; }
 

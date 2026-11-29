@@ -1,3 +1,36 @@
+# Crisoverde Digital — site institucional (React + Vite)
+
+Site em React 19 + Vite. Visual, conteúdo e comportamento são os do site anterior (HTML/CSS/JS puro).
+
+## Comandos
+
+```bash
+npm install        # instala as dependências
+npm run dev        # ambiente local (http://localhost:5173)
+npm run build      # gera a versão de produção em dist/
+npm run preview    # serve o dist/ localmente (aplica a Content-Security-Policy)
+```
+
+## Estrutura
+
+```
+index.html                 # entrada do Vite: metadados (SEO, Open Graph, favicon), fontes, guard da vinheta
+vite.config.js             # React + injeção da CSP no build
+public/                    # arquivos servidos por URL fixa (copiados como estão para dist/)
+├── favicon/
+├── googlea1c532a907be6a60.html · sitemap.xml
+└── assets/
+    ├── js/intro-guard.js  # roda no <head>, antes da primeira pintura
+    ├── img/intro-logo.png # logo da vinheta (também pré-carregada no index.html)
+    └── videos/*.mp4
+src/
+├── main.jsx · App.jsx · links.js
+├── components/            # Intro, Navbar, Footer, FloatingWidget, VideoModal, Reveal, BrandFloaters
+├── sections/              # Hero, Proposito, VideoGallery, Jogos, Ods, Depoimentos, CtaCrisomoeda, Chatbot
+├── styles/                # style.css, intro.css (CSS original, sem alterações de seletores)
+└── assets/                # imagens importadas pelo código (index.js reúne os imports)
+```
+
 ## Abertura (vinheta + hero)
 
 ### Vinheta
@@ -8,15 +41,19 @@ e um fio de progresso. Sem partículas, sem linha animada, sem textos decorativo
 - **Movimento reduzido:** quem tem `prefers-reduced-motion` não vê a vinheta.
 - **Não bloqueia o conteúdo:** não trava a rolagem; se o JS falhar, a vinheta some sozinha em 2,2 s (regra `:not([data-cv-ready])` no CSS).
 
-Arquivos: `style/intro.css` · `js/intro.js` (objeto `CONFIG`: `holdMs`, `exitMs`, `once`) · `js/intro-guard.js` (roda no `<head>`) · `img/intro-logo.png` · bloco `#cv-intro` no `index.html`.
+Arquivos: `src/styles/intro.css` · `src/components/Intro.jsx` (objeto `CONFIG`: `holdMs`, `exitMs`, `once`) ·
+`public/assets/js/intro-guard.js` (roda no `<head>`) · `public/assets/img/intro-logo.png`.
 Para rever durante o desenvolvimento: acrescente `?intro=1` à URL.
 
 ### Hero (primeira tela)
 Mensagem principal, explicação curta, dois botões ("Conheça o projeto" / "Explorar os jogos") e a imagem do universo Crisoverde
-(`img/hero/hero-limpo.jpg`, com versão `hero-limpo-960.jpg` para celular). O dado de 13,8% fica em `.hero-fact`, com contexto e linha de fonte
+(`src/assets/img/hero/hero-limpo.jpg`, com versão `hero-limpo-960.jpg` para celular). O dado de 13,8% fica em `.hero-fact`, com contexto e linha de fonte
 (`.hero-fact-src`): para completar, inclua ano, amostra e método da pesquisa.
-Estilos: bloco "HERO" em `style/style.css`.
+Componente: `src/sections/Hero.jsx`. Estilos: bloco "HERO" em `src/styles/style.css`.
 
-O hero não usa mais vídeo, névoa nem partículas. Foram removidos `js/hero-atmosphere.js`, `js/hero-video.js`, `js/hero.js`,
-`js/canvasui/` e `videos/hero-cidade-poluida-loop.mp4`. As imagens `img/hero/hero-poluido.jpg` e `img/hero/hero-video-poster.jpg`
-seguem no projeto, sem uso no momento.
+O hero não usa mais vídeo, névoa nem partículas. As imagens `hero-poluido.jpg` e `hero-video-poster.jpg`
+seguem em `src/assets/img/hero/`, sem uso no momento.
+
+## Publicação (Vercel)
+Preset Vite: comando `npm run build`, pasta de saída `dist`. Se o repositório tiver um `vercel.json` próprio
+(headers de segurança, por exemplo), mantenha-o.
