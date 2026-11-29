@@ -489,32 +489,36 @@ section:not(.hero) .btn-primary:hover { background: #135939; }
 }
 .paradoxo-label {
   font-family: var(--font-body);
-  font-size: 0.7rem; font-weight: 700; letter-spacing: 0.16em;
+  font-size: 0.74rem; font-weight: 700; letter-spacing: 0.16em;
   text-transform: uppercase; color: var(--green-accent); margin-bottom: 24px;
 }
-.paradoxo-stat.big { text-align: center; margin-bottom: 26px; }
-.paradoxo-num {
-  display: block;
-  font-family: var(--font-display); font-size: 4.4rem; font-weight: 800;
-  line-height: 1; color: var(--white);
+.paradoxo-lead {
+  font-family: var(--font-display); font-size: clamp(1.5rem, 2.4vw, 1.9rem); font-weight: 800;
+  line-height: 1.2; color: var(--white); margin-bottom: 28px;
 }
-.paradoxo-desc { font-size: 0.88rem; color: var(--gray-light); margin-top: 8px; line-height: 1.5; }
-.paradoxo-vs {
-  display: flex; align-items: center; justify-content: center; gap: 16px;
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
-}
-.paradoxo-item { text-align: center; }
-.p-num { display: block; font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; }
-.p-num.green { color: var(--green-accent); }
-.p-num.gold { color: var(--gold); }
-.p-label { font-size: 0.74rem; color: var(--gray-mid); margin-top: 4px; }
-.paradoxo-arrow { font-size: 1.4rem; color: rgba(255,255,255,0.28); }
+/* barras comparativas: 74% sabem × 13,8% praticam */
+.paradoxo-bars { display: grid; gap: 22px; margin-bottom: 28px; }
+.pbar-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 8px; font-size: .9rem; line-height: 1.4; color: rgba(240,246,241,.92); }
+.pbar-head strong { font-family: var(--font-display); font-size: 1.9rem; font-weight: 800; line-height: 1; flex: 0 0 auto; }
+.pbar-head .green { color: #8fdcaf; }
+.pbar-head .gold { color: var(--gold); }
+.pbar-track { height: 12px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
+.pbar-track span { display: block; height: 100%; width: var(--w); border-radius: inherit; background: #5FAE87; transition: width 1s var(--ease-out) .25s; }
+.pbar--gold .pbar-track span { background: var(--gold); }
+.reveal:not(.visible) .pbar-track span { width: 0; }   /* as barras crescem quando o card aparece */
 .paradoxo-footer {
-  text-align: center; font-size: 0.85rem; color: var(--green-accent);
+  text-align: left; font-size: 1rem; color: #8fdcaf;
   font-family: var(--font-display); font-style: italic; font-weight: 600;
 }
+.paradoxo-src { margin-top: 18px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,.14); font-size: .78rem; line-height: 1.5; color: rgba(240,246,241,.74); }
+
+.proposito-cta {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 28px;
+  font-weight: 700; font-size: .95rem; color: var(--green-mid);
+  border-bottom: 2px solid rgba(23,107,69,.35); padding-bottom: 3px;
+  transition: border-color var(--dur-fast), gap var(--dur-fast);
+}
+.proposito-cta:hover { border-color: var(--green-mid); gap: 12px; }
 
 /* ===========================
    VIDEO SECTION (cvd-media)
