@@ -1,6 +1,7 @@
 import BrandFloaters from './BrandFloaters.jsx';
 import { logoEscola, bandeiraBahia } from '../assets';
 import { LINKS } from '../links';
+import { openCookieSettings } from '../lib/consent';
 
 const FLOATERS = [
   ['10%', '90%', 30, 0.06, '3.7s', '10.7s'],
@@ -50,6 +51,10 @@ export default function Footer() {
         <div className="footer-bottom">
           <p className="footer-tag">Educar. Conscientizar. Transformar. </p>
           <p>© 2026 Crisoverde Digital. Todos os direitos reservados.</p>
+          <div className="footer-legal">
+            <a href="/cookies">Política de Cookies</a>
+            <button type="button" onClick={openCookieSettings}>Preferências de cookies</button>
+          </div>
           <p className="footer-dev">
             Desenvolvido por{' '}
             <a href={LINKS.operacaoReciclagem} target="_blank" rel="noopener" className="footer-dev-link">MarioDev77</a>

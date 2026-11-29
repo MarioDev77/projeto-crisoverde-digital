@@ -54,6 +54,19 @@ Componente: `src/sections/Hero.jsx`. Estilos: bloco "HERO" em `src/styles/style.
 O hero não usa mais vídeo, névoa nem partículas. As imagens `hero-poluido.jpg` e `hero-video-poster.jpg`
 seguem em `src/assets/img/hero/`, sem uso no momento.
 
+## Cookies e privacidade (LGPD)
+
+Banner de consentimento + página `/cookies` (Política de Cookies).
+
+- **Escolha salva** no cookie próprio `cv_cookie_consent` (180 dias; guarda `analytics`, versão da política e data).
+- **Nada opcional vem marcado.** Estatísticas (Vercel Web Analytics) só carregam depois do "Aceitar"; ao rejeitar/retirar,
+  o script é removido. Em `npm run dev` o script nunca é carregado (só em produção).
+- **Reabrir preferências:** link "Preferências de cookies" no rodapé ou botão na página `/cookies`.
+- **Nova versão da política:** altere `POLICY_VERSION` em `src/lib/consent.js` — todos serão consultados de novo.
+- Arquivos: `src/lib/consent.js` (lógica) · `src/components/CookieConsent.jsx` (banner + janela) ·
+  `src/pages/CookiePolicy.jsx` · `src/styles/cookies.css` · `vercel.json` (reescreve `/cookies` para o `index.html`).
+- Para as estatísticas funcionarem, ative **Web Analytics** no painel do projeto na Vercel e faça um novo deploy.
+
 ## Publicação (Vercel)
 Preset Vite: comando `npm run build`, pasta de saída `dist`. Se o repositório tiver um `vercel.json` próprio
 (headers de segurança, por exemplo), mantenha-o.

@@ -1,0 +1,125 @@
+/* ===========================
+   COOKIES — banner, janela de preferências e página da política
+   Usa os tokens de style.css (--green-*, --cream, --font-*).
+=========================== */
+
+/* ---------- Banner ---------- */
+.cookie-banner {
+  position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 9500;
+  max-width: 960px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  padding: 18px 22px;
+  background: var(--green-deep); color: var(--cream);
+  border: 1px solid rgba(255,255,255,0.12); border-radius: var(--radius-lg);
+  box-shadow: 0 18px 48px rgba(0,0,0,0.28);
+  animation: cookie-in .4s var(--ease-out) both;
+}
+@keyframes cookie-in { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cookie-banner { animation: none; } }
+.cookie-banner-copy strong { display: block; font-family: var(--font-display); font-size: 1.02rem; margin-bottom: 4px; }
+.cookie-banner-copy p { font-size: .82rem; line-height: 1.5; color: var(--gray-light); }
+.cookie-banner-copy a { color: var(--green-accent); text-decoration: underline; text-underline-offset: 2px; }
+.cookie-banner-copy a:hover { color: var(--white); }
+.cookie-banner-actions { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+
+/* Botões (mesmo peso visual entre "Rejeitar" e "Aceitar": nenhuma opção é escondida) */
+.cookie-button {
+  font: 600 .82rem var(--font-body); cursor: pointer; white-space: nowrap;
+  padding: 10px 16px; border-radius: var(--radius-sm); border: 1px solid transparent;
+  transition: background var(--dur-fast), border-color var(--dur-fast), color var(--dur-fast);
+}
+.cookie-button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.cookie-button-primary { background: var(--green-accent); color: var(--green-deep); }
+.cookie-button-primary:hover { background: #7cc3a0; }
+.cookie-button-outline { background: transparent; border-color: rgba(255,255,255,0.45); color: var(--white); }
+.cookie-button-outline:hover { border-color: var(--white); background: rgba(255,255,255,0.08); }
+.cookie-button-muted { background: rgba(255,255,255,0.1); color: var(--white); }
+.cookie-button-muted:hover { background: rgba(255,255,255,0.18); }
+
+@media (max-width: 720px) {
+  .cookie-banner { flex-direction: column; align-items: stretch; gap: 14px; padding: 16px; }
+  .cookie-banner-actions { flex-direction: column; }
+  .cookie-banner-actions .cookie-button { width: 100%; }
+}
+
+/* ---------- Janela de preferências ---------- */
+.cookie-dialog {
+  width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto;
+  margin: auto; padding: 0;
+  border: 0; border-radius: var(--radius-lg);
+  background: var(--cream); color: var(--ink);
+  box-shadow: 0 24px 64px rgba(0,0,0,0.35);
+}
+.cookie-dialog::backdrop { background: rgba(14,56,39,0.6); backdrop-filter: blur(2px); }
+.cookie-dialog-inner { position: relative; padding: 30px 28px 24px; }
+.cookie-dialog-close {
+  position: absolute; top: 12px; right: 14px; width: 36px; height: 36px;
+  border: 0; border-radius: 50%; background: transparent; color: var(--gray-mid);
+  font-size: 1.7rem; line-height: 1; cursor: pointer;
+}
+.cookie-dialog-close:hover { background: var(--green-soft); color: var(--green-deep); }
+.cookie-dialog-close:focus-visible { outline: 2px solid var(--green-mid); outline-offset: 2px; }
+.cookie-dialog-eyebrow { font-size: .7rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--green-mid); margin-bottom: 6px; }
+.cookie-dialog h2 { font-family: var(--font-display); font-size: 1.6rem; color: var(--green-deep); margin-bottom: 8px; }
+.cookie-dialog-inner > p { font-size: .9rem; line-height: 1.55; color: var(--gray-mid); }
+.cookie-choice {
+  display: flex; align-items: center; justify-content: space-between; gap: 18px;
+  margin-top: 14px; padding: 14px 16px;
+  background: var(--white); border: 1px solid var(--gray-light); border-radius: var(--radius);
+}
+label.cookie-choice { cursor: pointer; }
+.cookie-choice strong { display: block; font-size: .92rem; color: var(--green-deep); margin-bottom: 2px; }
+.cookie-choice p { font-size: .8rem; line-height: 1.45; color: var(--gray-mid); }
+.cookie-choice input[type="checkbox"] { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--green-mid); cursor: pointer; }
+.cookie-always { flex-shrink: 0; font-size: .72rem; font-weight: 700; color: var(--green-mid); background: var(--green-soft); padding: 5px 10px; border-radius: 999px; }
+.cookie-dialog-note { margin-top: 12px; font-size: .78rem !important; }
+.cookie-dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+.cookie-dialog .cookie-button-muted { background: var(--green-soft); color: var(--green-deep); }
+.cookie-dialog .cookie-button-muted:hover { background: #c9e4d5; }
+.cookie-dialog .cookie-button-primary { background: var(--green-mid); color: var(--white); }
+.cookie-dialog .cookie-button-primary:hover { background: var(--green-deep); }
+@media (max-width: 480px) {
+  .cookie-dialog-inner { padding: 26px 18px 18px; }
+  .cookie-dialog-actions .cookie-button { width: 100%; }
+}
+
+/* ---------- Página /cookies ---------- */
+body.cookie-policy-page { background: var(--cream); }
+.cookie-policy-header { padding: 18px var(--gutter); background: var(--green-deep); }
+.cookie-policy-header a { color: var(--green-accent); font-weight: 600; font-size: .9rem; }
+.cookie-policy-header a:hover { color: var(--white); }
+.cookie-policy { max-width: 780px; margin: 0 auto; padding: 48px var(--gutter) 96px; line-height: 1.7; }
+.cookie-policy .eyebrow { font-size: .72rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--green-mid); margin-bottom: 8px; }
+.cookie-policy h1 { font-family: var(--font-display); font-size: clamp(2rem, 5vw, 3rem); color: var(--green-deep); line-height: 1.15; margin-bottom: 8px; }
+.cookie-policy .updated { font-size: .82rem; color: var(--gray-mid); margin-bottom: 20px; }
+.cookie-policy .intro { font-size: 1.05rem; margin-bottom: 24px; }
+.cookie-policy h2 { font-family: var(--font-display); font-size: 1.4rem; color: var(--green-deep); margin: 36px 0 10px; }
+.cookie-policy p { margin-bottom: 14px; }
+.cookie-policy ul { margin: 0 0 14px 1.2rem; }
+.cookie-policy li { margin-bottom: 10px; }
+.cookie-policy a { color: var(--green-mid); text-decoration: underline; text-underline-offset: 2px; }
+.cookie-policy a:hover { color: var(--green-deep); }
+.cookie-policy code { font-size: .88em; background: var(--green-soft); padding: 2px 6px; border-radius: 4px; }
+.policy-card { background: var(--green-soft); border-left: 4px solid var(--green-mid); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 8px; }
+.policy-card p { margin: 0; }
+.policy-status { font-weight: 600; color: var(--green-deep); }
+.policy-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+.policy-actions button {
+  font: 600 .9rem var(--font-body); cursor: pointer; padding: 12px 20px;
+  border-radius: var(--radius-sm); border: 1px solid var(--green-mid);
+  background: var(--green-mid); color: var(--white);
+  transition: background var(--dur-fast), color var(--dur-fast);
+}
+.policy-actions button:hover { background: var(--green-deep); border-color: var(--green-deep); }
+.policy-actions button.secondary { background: transparent; color: var(--green-mid); }
+.policy-actions button.secondary:hover { background: var(--green-soft); color: var(--green-deep); }
+.policy-actions button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* Link/botão "Preferências de cookies" no rodapé */
+.footer-legal { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 4px 0 6px; }
+.footer-legal a, .footer-legal button {
+  font: inherit; font-size: .76rem; color: var(--gray-light);
+  background: none; border: 0; padding: 0; cursor: pointer;
+  text-decoration: underline; text-underline-offset: 2px; transition: color .2s;
+}
+.footer-legal a:hover, .footer-legal button:hover { color: var(--green-accent); }
