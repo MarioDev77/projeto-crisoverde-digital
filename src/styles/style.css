@@ -52,7 +52,8 @@
 
 /* RESET */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; font-size: 16px; }
+html { scroll-behavior: smooth; font-size: 16px; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@supports (overflow: clip) { html { overflow-x: clip; } }   /* Safari/iOS: impede pan horizontal sem criar contexto de rolagem */
 body {
   font-family: var(--font-body);
   background: var(--cream);
@@ -87,7 +88,7 @@ button:focus-visible,
 }
 
 /* CONTAINER */
-.container { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+.container { max-width: 1200px; margin: 0 auto; padding: 0 28px; padding-left: max(28px, env(safe-area-inset-left)); padding-right: max(28px, env(safe-area-inset-right)); }
 
 /* ===========================
    NAVBAR
@@ -182,17 +183,21 @@ button:focus-visible,
 .nav-menu-btn.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
 
 .nav-mobile {
-  display: none;
+  display: none; position: absolute; top: 100%; left: 0; right: 0;   /* painel sobre o conteúdo, ancorado na barra */
   background: rgba(247,246,240,0.98);
   backdrop-filter: blur(10px);
   border-top: 1px solid rgba(14,56,39,0.10);
-  max-height: 0; overflow: hidden; transition: max-height 0.35s ease;
+  max-height: 0; overflow: hidden; visibility: hidden;                /* fechado: fora da ordem de tabulação */
+  transition: max-height 0.35s ease, visibility 0s linear 0.35s;
 }
-.nav-mobile.open { max-height: 500px; }
-.nav-mobile ul { list-style: none; padding: 16px 28px 24px; }
+.nav-mobile.open {
+  max-height: 500px; max-height: calc(100vh - 88px); max-height: calc(100dvh - 88px);   /* nunca passa da tela (barra do Safari) */
+  overflow-y: auto; overscroll-behavior: contain; visibility: visible; transition-delay: 0s;
+}
+.nav-mobile ul { list-style: none; padding: 8px max(24px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left)); }
 .nav-mobile ul li { border-bottom: 1px solid rgba(24,32,27,0.08); }
 .nav-mobile ul li a {
-  display: block; padding: 14px 0;
+  display: flex; align-items: center; min-height: 48px; padding: 6px 0;
   font-family: var(--font-display); font-weight: 600;
   font-size: 1rem; color: var(--ink);
   transition: color 0.2s;
@@ -445,8 +450,12 @@ button:focus-visible,
   .hero-fact-num { margin-right: 0; }
   .hero-fact-body { padding-left: 0; border-left: 0; }
 }
-@media (max-width: 860px) {
-  .hero { min-height: 0; align-items: flex-start; padding-top: 108px; padding-bottom: var(--space-7); }
+@media (max-width: 900px) {
+  .hero {
+    min-height: 0; align-items: flex-start;
+    padding-top: calc(108px + env(safe-area-inset-top, 0px)); padding-bottom: var(--space-7);
+    padding-left: max(var(--hero-pad-x), env(safe-area-inset-left)); padding-right: max(var(--hero-pad-x), env(safe-area-inset-right));
+  }
   .hero-inner { grid-template-columns: 1fr; grid-template-areas: "copy" "more"; row-gap: var(--space-6); }
   .hero-bg::after {
     background:
@@ -455,15 +464,21 @@ button:focus-visible,
   }
   .hero-bg, .hero-video { background-position: 50% center; object-position: 50% center; }
   .hero-copy, .hero-more { align-self: auto; }
-  .hero-more { margin-top: var(--space-2); }
   .hero-img { aspect-ratio: 16 / 11; border-radius: 12px 64px 12px 64px; }
 }
 @media (max-width: 600px) {
-  .navbar:not(.scrolled) .nav-inner { width: calc(100% - 28px); margin-top: 10px; padding: 10px 14px; border-radius: 14px; }
-  .hero { padding-top: 96px; }
-  .hero-buttons { width: 100%; gap: 12px; }
-  .hero-buttons .btn { width: 100%; }
-  .hero-eyebrow { font-size: .7rem; letter-spacing: .06em; }
+  .hero { padding-top: calc(92px + env(safe-area-inset-top, 0px)); padding-bottom: 40px; }
+  .hero-bg { background-image: url('/assets/img/hero-crisopolis-poster-mobile.jpg'); }   /* recorte vertical, mais leve */
+  .hero-inner { row-gap: var(--space-5); }
+  .hero-eyebrow { gap: 10px; margin-bottom: var(--space-4); font-size: .7rem; letter-spacing: .08em; }
+  .hero-eyebrow img { width: 24px; height: 24px; }
+  .hero-title { font-size: clamp(2.3rem, 9.4vw, 3rem); line-height: 1.02; margin-bottom: var(--space-4); }
+  .hero-desc { font-size: .98rem; line-height: 1.6; margin-bottom: var(--space-5); }
+  .hero-buttons { width: 100%; gap: 10px; margin-bottom: var(--space-5); }
+  .hero .hero-buttons .btn { width: 100%; min-height: 50px; padding: 0 20px; font-size: .94rem; }
+  .hero-fact { padding-top: var(--space-4); }
+  .hero-fact-num { font-size: 2.6rem; }
+  .hero-links { margin-top: var(--space-4); }
   .hero-caption { font-size: .72rem; left: 12px; right: auto; bottom: 12px; max-width: 70%; }   /* livra o botão flutuante da CRISO.AI */
 }
 
@@ -657,7 +672,7 @@ section:not(.hero) .btn-primary:hover { background: #135939; }
   line-height: 1.6;
 }
 .cvd-grid { display: grid; grid-template-columns: 1fr 300px; gap: 1.2rem; align-items: stretch; }
-@media (max-width: 860px) { .cvd-grid { grid-template-columns: 1fr; } }
+@media (max-width: 900px) { .cvd-grid { grid-template-columns: 1fr; } }
 
 .cvd-main { position: relative; }
 .cvd-main-thumb {
@@ -712,9 +727,12 @@ section:not(.hero) .btn-primary:hover { background: #135939; }
   border-radius: 4px;
 }
 .cvd-sidebar { display: flex; flex-direction: column; gap: 1rem; }
-@media (max-width: 860px) {
-  .cvd-sidebar { flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 1rem; padding-bottom: .5rem; }
-  .cvd-thumb { min-width: 220px; flex-shrink: 0; }
+@media (max-width: 900px) {
+  .cvd-sidebar {
+    flex-direction: row; flex-wrap: nowrap; overflow-x: auto; gap: 1rem; padding-bottom: .5rem;
+    scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+  }
+  .cvd-thumb { min-width: 220px; flex-shrink: 0; scroll-snap-align: start; }
 }
 .cvd-thumb {
   display: flex; flex-direction: column; gap: .6rem;
@@ -813,6 +831,7 @@ section:not(.hero) .btn-primary:hover { background: #135939; }
 .jogos-section .section-title,
 .jogos-section .section-label:not(.light) { color: var(--ink); }
 .jogos-section .section-title { color: var(--ink); }
+.jogos-section .section-subtitle { color: #4a5750; }   /* era #cdd8cf sobre fundo creme (contraste ~1,4:1) */
 .jogos-grid {
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 28px; margin-top: 0;
 }
@@ -1140,8 +1159,120 @@ section:not(.hero) .btn-primary:hover { background: #135939; }
 .cb-fine { padding-top: 18px; border-top: 1px solid rgba(255,255,255,.08); font-size: .72rem; color: var(--gray-mid); line-height: 1.6; max-width: 340px; }
 @media (max-width: 900px) { .cb-grid { grid-template-columns: 1fr; } }
 /* Widget flutuante */
-.cv-widget-btn { position: fixed; bottom: 28px; right: 28px; width: 60px; height: 60px; background: #085041; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 24px rgba(8,80,65,.45); z-index: 9000; transition: transform .2s, box-shadow .2s; }
+.cv-widget-btn { position: fixed; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); right: calc(28px + env(safe-area-inset-right, 0px)); width: 60px; height: 60px; background: #085041; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 24px rgba(8,80,65,.45); z-index: 9000; transition: transform .2s, box-shadow .2s, opacity .2s; }
 .cv-widget-btn:hover { transform: scale(1.08); box-shadow: 0 6px 32px rgba(8,80,65,.6); }
 .cv-widget-btn img { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; }
 .cv-widget-badge { position: absolute; top: -2px; right: -2px; width: 16px; height: 16px; background: #5DCAA5; border-radius: 50%; border: 2px solid #fff; animation: pulse 2s infinite; }
-@media (max-width: 480px) { .cv-widget-btn { bottom: 16px; right: 16px; } }
+@media (max-width: 600px) {
+  .cv-widget-btn { width: 52px; height: 52px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); right: calc(14px + env(safe-area-inset-right, 0px)); }
+  .cv-widget-btn img { width: 36px; height: 36px; }
+  .cv-widget-btn.is-away { opacity: 0; transform: translateY(10px) scale(.92); pointer-events: none; }   /* sai da frente durante a rolagem */
+}
+@media (max-width: 900px) { body.menu-open .cv-widget-btn { opacity: 0; pointer-events: none; } }   /* não fica sobre o menu aberto */
+
+
+/* ===========================
+   RESPONSIVO — celulares e tablets (bloco consolidado)
+   Breakpoints do projeto: 900 (tablet: menu hambúrguer, 1 coluna) · 600 (celular) · 380 (celular compacto).
+   Fica por último para vencer regras anteriores de mesma especificidade.
+=========================== */
+
+/* ── Tablet e abaixo (≤900px) ── */
+@media (max-width: 900px) {
+  /* Contraste: o cinza antigo ficava abaixo de 4,5:1 sobre o verde escuro */
+  .ods-desc, .footer-escola, .footer-links-col h5, .footer-bottom p, .cb-fine { color: #aebdb3; }
+  .footer-bottom .footer-tag { color: var(--green-accent); }
+  .cvd-cta-text { color: rgba(255,255,255,.72); }
+  .social-link { color: #b9c7bd; }
+  .jogo-card--feature .jogo-btn { width: 100%; }
+
+  .cvd-modal { padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
+  .cvd-modal-box { max-height: 100%; overflow-y: auto; width: min(860px, 94vw, calc((100dvh - 130px) * 16 / 9)); }   /* o vídeo cabe em paisagem */
+  .cvd-media-inner { padding-left: max(2rem, env(safe-area-inset-left)); padding-right: max(2rem, env(safe-area-inset-right)); }
+}
+
+/* ── Celular (≤600px) ── */
+@media (max-width: 600px) {
+  .container { padding-left: max(18px, env(safe-area-inset-left)); padding-right: max(18px, env(safe-area-inset-right)); }
+  h1, h2, h3, h4, p, li, a { overflow-wrap: break-word; }
+
+  /* Cabeçalho: barra compacta (56px), marca em duas linhas, botão de toque 44×44 */
+  .navbar:not(.scrolled) .nav-inner {
+    width: calc(100% - 24px); margin-top: max(10px, env(safe-area-inset-top)); padding: 6px 6px 6px 12px;
+    min-height: 56px; border-radius: 14px;
+  }
+  .navbar.scrolled .nav-inner { min-height: 56px; padding: calc(6px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left)); }
+  .nav-logos { gap: 8px; min-width: 0; }
+  .nav-logo { height: 34px; width: 34px; border-width: 1.5px; flex: 0 0 auto; }
+  .nav-brand { margin-left: 4px; font-size: 1rem; line-height: 1.05; white-space: nowrap; }
+  .brand-digital { display: block; margin-top: 2px; font-size: .68rem; letter-spacing: .2em; }
+  .nav-menu-btn { width: 44px; height: 44px; padding: 0; align-items: center; justify-content: center; flex: 0 0 auto; }
+  .nav-menu-btn span { width: 20px; }
+  /* No topo o painel acompanha a barra flutuante; depois de rolar, ocupa a largura toda */
+  .navbar:not(.scrolled) .nav-mobile {
+    left: 12px; right: 12px; margin-top: 8px; border: 1px solid rgba(255,255,255,.6); border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(0,0,0,.28);
+  }
+
+  /* Espaços e tipografia das seções: menos vazio, sem estourar o container */
+  .proposito, .jogos-section, .ods-section, .depoimentos-section, .cta-crisomoeda, .comunidade, .cb { padding: 56px 0; }
+  .cvd-media { padding: 4.5rem 0 4rem; }
+  .cvd-media-inner { padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); }
+  .cvd-header { margin-bottom: 2rem; }
+  .section-title { font-size: clamp(1.95rem, 8.2vw, 2.4rem); margin-bottom: 14px; }
+  .section-subtitle { margin-bottom: 32px; }
+  .section-top, .ods-top { margin-bottom: 32px; }
+  .depo-grid { margin-top: 32px; gap: 16px; }
+  .depo-card { padding: 22px; }
+  .paradoxo-card { padding: 28px 22px; }
+  .ods-intro-grid { gap: 16px; margin-bottom: 32px; }
+  .ods-intro-card { padding: 24px; }
+  .cb-card { padding: 44px 20px 28px; }
+  .jogo-body, .jogo-card--feature .jogo-body { padding: 22px; }
+
+  /* Galeria de vídeos: o título/descrição não colidem com o botão de play */
+  .cvd-main-thumb { aspect-ratio: 4 / 3; }
+  .cvd-play-btn { top: 36%; width: 56px; height: 56px; }
+  .cvd-main-info { padding: 1.2rem 1.1rem 1rem; }
+  .cvd-main-vtitle { font-size: 1.2rem; }
+  .cvd-main-vdesc { font-size: .8rem; }
+  .cvd-main-duration { bottom: .8rem; right: .8rem; }
+
+  /* ODS: 13 cards em coluna única ficavam enormes; imagem ao lado do texto */
+  .ods-grid { gap: 12px; margin-bottom: 32px; }
+  .ods-card { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 14px; padding: 18px; align-items: start; }
+  .ods-card > :not(.ods-img) { grid-column: 2; }
+  .ods-img { grid-row: 1 / span 4; width: 56px; height: 56px; margin: 0; }
+  .ods-card h4 { margin-bottom: 6px; }
+  .ods-desc { margin-bottom: 8px; }
+
+  /* Rodapé: marca em largura total e as duas listas lado a lado */
+  .footer-inner { grid-template-columns: 1fr 1fr; gap: 20px 16px; }
+  .footer-brand { grid-column: 1 / -1; }
+  .footer-bottom { padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px)); }   /* o botão da CRISO.IA nunca cobre o fim da página */
+
+  /* Alvos de toque ≥ 40–44px */
+  .footer-links-col a { display: flex; align-items: center; min-height: 40px; margin: 0; }
+  .social-link { width: 44px; height: 44px; }
+  .social-link svg { width: 18px; height: 18px; }
+  .footer-social { gap: 10px; }
+  .footer-legal a, .footer-legal button { padding: 12px 4px; font-size: .8rem; }
+  .footer-dev-link { display: inline-block; padding: 10px 2px; }
+  .cvd-cta-btn { min-height: 44px; }
+  .cb-link { display: inline-block; padding: 12px 4px; }
+  .proposito-cta { padding: 12px 0 6px; }
+  .hero-links a { display: inline-block; padding: 10px 0 4px; }
+
+  /* Desempenho: sem animação nos brasões decorativos e com desfoque mais leve */
+  .brand-floaters img { animation: none; will-change: auto; }
+}
+
+/* ── Celular compacto (≤380px) ── */
+@media (max-width: 380px) {
+  .nav-logo { height: 30px; width: 30px; }
+  .nav-logos { gap: 6px; }
+  .nav-brand { font-size: .94rem; }
+  .hero-buttons .btn { white-space: normal; }
+  .paradoxo-card { padding: 24px 18px; }
+  .pbar-head strong { font-size: 1.6rem; }
+}
