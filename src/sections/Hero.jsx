@@ -1,11 +1,13 @@
 import { brasao, heroLimpo, heroLimpo960 } from '../assets';
 import { LINKS } from '../links';
+import HeroVideo from '../components/HeroVideo.jsx';
 
 /* Atributos data-in: animação de entrada (heroIn), que só começa quando a vinheta sai
    (html.cv-intro-active pausa a animação — ver styles/intro.css). */
 export default function Hero() {
   return (
     <section className="hero" id="inicio" aria-labelledby="heroTitle">
+      <HeroVideo />
       <div className="hero-inner">
 
         <div className="hero-copy">
@@ -36,7 +38,7 @@ export default function Hero() {
             sizes="(max-width: 860px) 100vw, 50vw"
             width="1920"
             height="960"
-            fetchPriority="high"
+            loading="lazy"
             decoding="async"
             alt="Crisoman e Crisogirl, heróis de capacete verde com o símbolo da reciclagem, flutuam sobre uma Crisópolis do futuro com parques, painéis solares e turbinas eólicas."
           />

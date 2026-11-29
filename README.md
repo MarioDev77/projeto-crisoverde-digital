@@ -51,8 +51,16 @@ Mensagem principal, explicação curta, dois botões ("Conheça o projeto" / "Ex
 (`.hero-fact-src`): para completar, inclua ano, amostra e método da pesquisa.
 Componente: `src/sections/Hero.jsx`. Estilos: bloco "HERO" em `src/styles/style.css`.
 
-O hero não usa mais vídeo, névoa nem partículas. As imagens `hero-poluido.jpg` e `hero-video-poster.jpg`
-seguem em `src/assets/img/hero/`, sem uso no momento.
+### Vídeo de fundo do hero
+Vídeo de Crisópolis (letreiro, escola, igreja, Crisoman e Crisogirl) como plano de fundo, sem som, em loop, com overlay verde
+(forte à esquerda, transparente à direita). Componente: `src/components/HeroVideo.jsx` · estilos: bloco "HERO — vídeo de fundo" em `src/styles/style.css`.
+
+- Arquivos: `public/assets/videos/hero-crisopolis.mp4` (desktop, ~2,6 MB) · `hero-crisopolis-mobile.mp4` (recorte vertical, ≤ 600px, ~0,9 MB) ·
+  `public/assets/img/hero-crisopolis-poster.jpg` (poster / imagem estática).
+- Sem vídeo (só o poster): `prefers-reduced-motion`, modo de economia de dados, conexão 2G ou pouca memória.
+- Pausa quando o hero sai da tela. Há um único `<video>` na página.
+- A imagem enquadrada (`.hero-visual`) está oculta por CSS, pois o vídeo já mostra os personagens; para voltar, apague a regra `.hero-visual { display: none; }`.
+- As imagens `hero-limpo*.jpg`, `hero-poluido.jpg` e `hero-video-poster.jpg` seguem em `src/assets/img/hero/`.
 
 ## Cookies e privacidade (LGPD)
 
