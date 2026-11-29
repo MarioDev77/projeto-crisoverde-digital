@@ -1,13 +1,20 @@
-/* Roda no <head>, antes da primeira pintura: se a vinheta já foi vista nesta
-   sessão, esconde-a imediatamente (evita "piscar" a tela escura). ?intro=1 força. */
+/* Roda no <head>, antes da primeira pintura. Esconde a vinheta se:
+   - já foi vista nesta sessão, ou
+   - a pessoa prefere movimento reduzido (a vinheta simplesmente não aparece).
+   ?intro=1 força a exibição (útil para revisar). Caso contrário, segura a entrada
+   do hero até a vinheta sair (ver style/intro.css). */
 (function () {
-  try {
-    if (sessionStorage.getItem('crisoverde:intro-seen') && !/[?&]intro=1(&|$)/.test(location.search)) {
-      document.documentElement.classList.add('cv-intro-skip');
-    } else {
-      // Segura a entrada do hero até a vinheta sair (ver style/intro.css)
-      document.documentElement.classList.add('cv-intro-active');
-      setTimeout(function () { document.documentElement.classList.remove('cv-intro-active'); }, 4000); // garantia (alinhada à rede de segurança do CSS)
-    }
-  } catch (e) {}
+  var reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var forced = /[?&]intro=1(&|$)/.test(location.search);
+  var seen = false;
+  try { seen = !!sessionStorage.getItem('crisoverde:intro-seen'); } catch (e) {}
+
+  var root = document.documentElement;
+  if (!forced && (reduced || seen)) {
+    root.classList.add('cv-intro-skip');
+  } else {
+    root.classList.add('cv-intro-active');
+    // garantia (alinhada à rede de segurança do CSS)
+    setTimeout(function () { root.classList.remove('cv-intro-active'); }, 2200);
+  }
 })();

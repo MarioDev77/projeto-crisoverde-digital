@@ -142,6 +142,7 @@ button:focus-visible,
 .navbar:not(.scrolled) .nav-brand,
 .navbar:not(.scrolled) .nav-links a,
 .navbar:not(.scrolled) .nav-menu-btn span { color: var(--white); }
+.navbar:not(.scrolled) .nav-menu-btn span { background: var(--white); }   /* o botão do menu estava escuro sobre o hero escuro */
 .navbar:not(.scrolled) .brand-verde { color: var(--green-accent); }
 .navbar:not(.scrolled) .nav-cta { color: var(--gold) !important; border-color: rgba(216,168,62,0.5); }
 
@@ -260,93 +261,113 @@ button:focus-visible,
 .delay-5 { transition-delay: 0.40s; }
 
 /* ===========================
-   HERO — editorial, poluído → limpo
+   HERO — abertura: mensagem + ação + universo Crisoverde
+   Fundo verde institucional; imagem limpa e luminosa (Crisoman e Crisogirl).
 =========================== */
 .hero {
-  --hero-pad-x: clamp(20px, 6vw, 112px); /* margem esquerda/direita do conteúdo, cresce suavemente em telas grandes */
+  --hero-pad-x: clamp(20px, 6vw, 112px);
   position: relative; isolation: isolate; overflow: hidden;
-  min-height: max(760px, 100svh); display: flex; flex-direction: column; justify-content: flex-end;
-  background: var(--green-deep); color: var(--white);
+  min-height: max(680px, 100svh);
+  display: flex; align-items: center;
+  padding: 128px var(--hero-pad-x) 72px;
+  background:
+    radial-gradient(60% 75% at 80% 42%, rgba(31,120,82,.55), transparent 68%),
+    linear-gradient(160deg, #0E3827 0%, #0a2c1f 100%);
+  color: var(--white);
 }
-@supports (height: 100dvh) { .hero { min-height: max(760px, 100dvh); } }
-.hero::after {
+/* motivo orgânico da marca (folhas + pontos), bem sutil */
+.hero::before {
   content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(90deg, rgba(5,32,23,.88) 0%, rgba(7,35,27,.66) 48%, rgba(7,35,27,.20) 100%),
-              linear-gradient(180deg, rgba(5,24,18,.34) 0%, rgba(5,24,18,.04) 28%, rgba(5,24,18,.22) 65%, rgba(5,24,18,.90) 100%);
+  background-image: var(--brand-texture); opacity: .07;
 }
-.hero-media { position: absolute; inset: 0; z-index: -2; }
-.hero-img {
-  position: absolute; left: 0; top: -4%; width: 100%; height: 108%; object-fit: cover; object-position: 54% 50%;
-  transform: translate3d(0, calc(var(--hero-p, 0) * 5%), 0); will-change: transform;
+.hero-inner {
+  width: 100%; max-width: 1280px; margin: 0 auto;
+  display: grid; grid-template-columns: minmax(0, 1.02fr) minmax(0, 1fr);
+  grid-template-areas: "copy visual" "more visual";
+  column-gap: clamp(32px, 5vw, 88px); row-gap: 0; align-items: center;
 }
-.hero-img--dirty { opacity: calc(1 - var(--hero-p, 0) * 1.25); }
-.hero-bg-video {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: 54% 50%;
-  filter: saturate(.88) contrast(1.06);
-  background: var(--green-deep); pointer-events: none;
-}
-.hero-bg-video::-webkit-media-controls,
-.hero-bg-video::-webkit-media-controls-start-playback-button { display: none !important; -webkit-appearance: none; }
-@media (max-width: 700px) { .hero-bg-video { object-position: 58% 50%; } }
-@media (prefers-reduced-motion: reduce) { .hero-bg-video { animation: none; } }
-.hero-fog {
-  position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none;
-  opacity: calc(1 - var(--hero-p, 0) * 1.4);
-}
-/* Camada atmosférica leve: partículas 2D próprias, sem bibliotecas pagas/WebGL. */
-.hero-atmosphere {
-  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0;
-  pointer-events: none; opacity: .68; mix-blend-mode: screen;
-}
-.hero-content, .hero-foot { position: relative; z-index: 1; }
-.hero-content { width: 100%; max-width: none; margin: 0; text-align: left; align-items: flex-start; padding: 160px var(--hero-pad-x) 44px; }
+.hero-copy { grid-area: copy; align-self: end; display: flex; flex-direction: column; align-items: flex-start; }
+.hero-more { grid-area: more; align-self: start; display: flex; flex-direction: column; align-items: flex-start; }
+
 .hero-eyebrow {
   display: inline-flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-5);
-  font-size: .74rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--green-accent);
+  font-size: .78rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #9fe0bb;
 }
 .hero-eyebrow img { width: 28px; height: 28px; object-fit: contain; }
 .hero-title {
-  max-width: 13ch; font-family: var(--font-display); font-size: clamp(2.8rem, 4.25vw, 4.45rem); font-weight: 800;
-  line-height: 1.02; letter-spacing: -.025em; margin-bottom: var(--space-5); text-wrap: balance;
+  font-family: var(--font-display); font-size: clamp(2.5rem, 4.8vw, 4.4rem); font-weight: 800;
+  line-height: 1.04; letter-spacing: -.02em; margin-bottom: var(--space-5); text-wrap: balance;
 }
-.hero-title em { font-style: italic; color: var(--gold); }
-.hero-desc { max-width: 55ch; color: rgba(244,247,243,.88); font-size: 1.02rem; line-height: 1.72; margin-bottom: var(--space-6); text-shadow: 0 1px 12px rgba(0,0,0,.2); }
-.hero-desc strong { color: var(--green-accent); }
-.hero-buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-5); }
-.hero-links { display: flex; flex-wrap: wrap; gap: var(--space-5); font-size: .85rem; font-weight: 600; }
-.hero-links a { color: var(--gold); border-bottom: 1px solid rgba(216,168,62,.45); padding-bottom: 2px; transition: border-color var(--dur-fast); }
-.hero-links a:hover { border-color: var(--gold); }
-.hero-foot {
-  width: 100%; max-width: none; margin: 0; padding: 24px var(--hero-pad-x) 34px;
-  display: flex; align-items: center; justify-content: space-between; gap: var(--space-5); flex-wrap: wrap;
-  border-top: 1px solid rgba(255,255,255,.14);
+.hero-title em { display: block; font-style: italic; color: #8fdcaf; }
+.hero-desc {
+  max-width: 48ch; color: rgba(240,246,241,.92); font-size: clamp(1.02rem, 1.25vw, 1.15rem);
+  line-height: 1.65; margin-bottom: var(--space-6);
 }
-.hero .btn-outline { background: rgba(3,24,17,.22); border-color: rgba(255,255,255,.58); color: #fff; }
+.hero-buttons { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-bottom: var(--space-6); }
+.hero .btn { min-height: 52px; justify-content: center; }
+.hero .btn-primary { background: #86d6a6; border-color: #86d6a6; color: #0a2c1f; }
+.hero .btn-primary:hover { background: #a6e5bf; border-color: #a6e5bf; }
+.hero .btn-outline { background: rgba(3,24,17,.25); border-color: rgba(255,255,255,.6); color: #fff; }
 .hero .btn-outline svg { flex: 0 0 auto; }
-.hero .btn-outline:hover { background: rgba(255,255,255,.08); }
-.hero-stats { display: flex; flex-wrap: wrap; gap: var(--space-3) var(--space-7); }
-.hero-stats dt { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--gray-light); }
-.hero-stats dd { font-family: var(--font-display); font-size: 1.6rem; font-weight: 800; }
-.hero-cue { display: inline-flex; align-items: center; gap: var(--space-3); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gray-light); }
-.hero-cue span { width: 1px; height: 28px; background: var(--green-accent); transform-origin: top; animation: cue 2.4s var(--ease-out) infinite; }
-@keyframes cue { 0%{transform:scaleY(0)} 50%{transform:scaleY(1)} 100%{transform:scaleY(1);opacity:0} }
+.hero .btn-outline:hover { background: rgba(255,255,255,.1); border-color: #fff; color: #fff; }
+
+/* Dado em destaque, com contexto e fonte (espaço reservado para ano/amostra, se desejado) */
+.hero-fact {
+  display: flex; align-items: flex-start; gap: var(--space-5); max-width: 520px;
+  padding-top: var(--space-5); border-top: 1px solid rgba(255,255,255,.2);
+}
+.hero-fact-num {
+  font-family: var(--font-display); font-size: clamp(2.4rem, 4vw, 3.2rem); font-weight: 800;
+  line-height: 1; color: var(--gold); flex: 0 0 auto;
+}
+.hero-fact-text { font-size: .95rem; line-height: 1.55; color: rgba(240,246,241,.92); }
+.hero-fact-text strong { color: #fff; }
+.hero-fact-src { margin-top: var(--space-2); font-size: .78rem; line-height: 1.5; color: rgba(240,246,241,.74); }
+.hero-fact-src a { color: #9fe0bb; text-decoration: underline; text-underline-offset: 3px; }
+.hero-fact-src a:hover { color: #fff; }
+
+.hero-links { margin-top: var(--space-5); font-size: .85rem; font-weight: 600; }
+.hero-links a { color: #9fe0bb; border-bottom: 1px solid rgba(159,224,187,.5); padding-bottom: 2px; transition: color var(--dur-fast), border-color var(--dur-fast); }
+.hero-links a:hover { color: #fff; border-color: #fff; }
+
+/* Imagem: recorte em forma de folha (ecoa o símbolo da logo) */
+.hero-visual { grid-area: visual; position: relative; margin: 0; }
+.hero-visual::before {            /* brilho verde atrás da imagem */
+  content: ''; position: absolute; inset: 6% -4% -6% 4%; z-index: -1;
+  background: radial-gradient(closest-side, rgba(95,174,135,.45), transparent 75%);
+  filter: blur(18px);
+}
+.hero-img {
+  width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; object-position: 50% 45%;
+  border-radius: 14px 110px 14px 110px;
+  border: 1px solid rgba(255,255,255,.22);
+  box-shadow: 0 30px 60px rgba(0,0,0,.35);
+}
+.hero-caption {
+  position: absolute; right: 16px; bottom: 16px; max-width: calc(100% - 32px);
+  padding: 8px 14px; border-radius: 999px;
+  background: rgba(8,34,24,.84); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  font-size: .78rem; font-weight: 600; color: #fff;
+}
+
 /* entrada em sequência — CSS puro, funciona sem JS */
-[data-in] { animation: heroIn .8s var(--ease-out) both; animation-delay: calc(.55s + var(--i, 0) * 90ms); }
-@keyframes heroIn { from { opacity: 0; transform: translateY(18px); } }
-@media (prefers-reduced-motion: reduce) {
-  .hero-img { transform: none; will-change: auto; }
-  .hero-cue span { animation: none; }
+[data-in] { animation: heroIn .7s var(--ease-out) both; animation-delay: calc(.08s + var(--i, 0) * 80ms); }
+@keyframes heroIn { from { opacity: 0; transform: translateY(16px); } }
+
+@media (max-width: 860px) {
+  .hero { min-height: 0; align-items: flex-start; padding-top: 108px; padding-bottom: var(--space-7); }
+  .hero-inner { grid-template-columns: 1fr; grid-template-areas: "copy" "visual" "more"; row-gap: var(--space-6); }
+  .hero-copy, .hero-more { align-self: auto; }
+  .hero-more { margin-top: var(--space-2); }
+  .hero-img { aspect-ratio: 16 / 11; border-radius: 12px 64px 12px 64px; }
 }
 @media (max-width: 600px) {
   .navbar:not(.scrolled) .nav-inner { width: calc(100% - 28px); margin-top: 10px; padding: 10px 14px; border-radius: 14px; }
-  .hero { min-height: max(780px, 100svh); }
-  .hero-content { padding-top: 112px; padding-bottom: var(--space-6); }
-  .hero-title { max-width: none; }
-  .hero-buttons .btn { width: 100%; justify-content: center; }
-  .hero-cue { display: none; }
-  .hero-img { object-position: 70% 50%; }
-  .hero-atmosphere { opacity: .42; }
+  .hero { padding-top: 96px; }
+  .hero-buttons { width: 100%; }
+  .hero-buttons .btn { width: 100%; }
+  .hero-eyebrow { font-size: .7rem; letter-spacing: .06em; }
+  .hero-caption { font-size: .72rem; left: 12px; right: auto; bottom: 12px; max-width: 70%; }   /* livra o botão flutuante da CRISO.AI */
 }
 
 /* ===========================

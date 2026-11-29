@@ -1,42 +1,30 @@
 /* ==========================================================================
-   Crisoverde Digital — Vinheta de abertura
-   Todos os seletores usam o prefixo .cv- / #cv-intro para não colidir com
-   os estilos do site. Só anima transform, opacity, clip-path e o traçado
-   de uma única linha SVG.
+   Crisoverde Digital — Vinheta de abertura (versão curta)
+   Seletores com prefixo .cv- / #cv-intro para não colidir com o site.
+   Só anima opacity e transform.
 
-   Linha do tempo (≈ 3,8 s até a página aparecer por completo):
-
-   0,0 s  fundo preto esverdeado surge, luz verde muito sutil
-   0,2 s  emblema da logo entra (fade + leve subida)
-   0,3 s  linha orgânica começa a ser traçada pela tela
-   0,6 s  "CRISOVERDE" revelado da esquerda para a direita
-   0,9 s  um ponto de luz percorre a linha
-   1,0 s  "DIGITAL" abre a partir do centro · textos de canto
-   1,2 s  frase central, uma linha por vez
-   2,9 s  saída: o conteúdo some e a vinheta dissolve sobre o site (≈ 0,9 s)
+   Linha do tempo (≈ 2 s até o site aparecer):
+   0,0 s  fundo verde-escuro, logo entra (fade + leve subida, 0,6 s)
+   0,2 s  fio de progresso verde começa a preencher sob a logo
+   1,5 s  saída: a vinheta dissolve (0,45 s) e o hero entra
+   Pular: botão "Pular", tecla Esc, toque/clique em qualquer lugar ou rolagem.
+   Movimento reduzido: a vinheta nem aparece (ver js/intro-guard.js).
    ========================================================================== */
 
 :root {
-  --cv-bg: #050a07;          /* preto esverdeado */
-  --cv-green: #4a8f38;       /* verde da logo */
-  --cv-accent: #7fc76b;      /* verde de destaque (linha, frase) */
-  --cv-ink: #d9e2d6;         /* texto claro */
+  --cv-bg: #0a2a1d;
+  --cv-bg-light: #14513a;
+  --cv-accent: #86d6a6;
+  --cv-ink: #eef4ee;
   --cv-ease: cubic-bezier(.22, .61, .36, 1);
-  --cv-ease-soft: cubic-bezier(.45, .05, .25, 1);
 }
 
-/* Hero do site: a entrada ([data-in]) só começa quando a vinheta sai */
+/* O hero só começa a entrar quando a vinheta sai */
 html.cv-intro-active [data-in] { animation-play-state: paused; }
 
-html.cv-intro-lock,
-html.cv-intro-lock body { overflow: hidden; }
-
-/* Já vista na sessão: o snippet do <head> adiciona esta classe antes da pintura */
+/* Já vista na sessão / movimento reduzido: o snippet do <head> adiciona esta classe antes da pintura */
 html.cv-intro-skip #cv-intro { display: none !important; }
 
-/* --------------------------------------------------------------------------
-   Contêiner
-   -------------------------------------------------------------------------- */
 .cv-intro {
   position: fixed;
   inset: 0;
@@ -44,106 +32,25 @@ html.cv-intro-skip #cv-intro { display: none !important; }
   overflow: hidden;
   background: var(--cv-bg);
   color: var(--cv-ink);
-  font-family: "Inter", "Montserrat", "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
+  font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
-/* Rede de segurança: enquanto o JS não assumiu o controle (atributo data-cv-ready),
-   a vinheta se dissolve sozinha aos 3,5 s e nunca prende o site. */
-.cv-intro:not([data-cv-ready]) { animation: cv-failsafe .5s linear 3.5s forwards; }
+/* Rede de segurança: se o JS não assumir o controle, a vinheta some sozinha aos 2,2 s */
+.cv-intro:not([data-cv-ready]) { animation: cv-failsafe .4s linear 2.2s forwards; }
 
 .cv-intro:not(.is-playing) .cv-content { opacity: 0; }
-
 .cv-content { position: absolute; inset: 0; }
 
-/* --------------------------------------------------------------------------
-   Fundo: duas luzes verdes quase imperceptíveis + vinheta nas bordas
-   -------------------------------------------------------------------------- */
 .cv-bg {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(46% 38% at 50% 42%, rgba(34, 92, 44, .17), transparent 72%),
-    radial-gradient(70% 34% at 50% 100%, rgba(26, 78, 40, .20), transparent 75%),
-    radial-gradient(130% 100% at 50% 50%, transparent 52%, rgba(0, 0, 0, .50) 100%),
+    radial-gradient(58% 46% at 50% 46%, rgba(20, 81, 58, .75), transparent 72%),
+    radial-gradient(130% 100% at 50% 50%, transparent 55%, rgba(0, 0, 0, .35) 100%),
     var(--cv-bg);
 }
 
-/* --------------------------------------------------------------------------
-   Linha orgânica (o traçado "d" é calculado em intro.js para cada tela)
-   -------------------------------------------------------------------------- */
-.cv-line {
-  position: absolute;
-  inset: 0;
-  width: 100%; height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.cv-line path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-
-.cv-line-glow  { stroke: url(#cv-g-line); stroke-width: 7;   opacity: .16; stroke-dasharray: 1; }
-.cv-line-main  { stroke: url(#cv-g-line); stroke-width: 1.3; opacity: .9;  stroke-dasharray: 1; }
-/* Ponto de luz que percorre a linha; invisível quando não há animação */
-.cv-line-spark { stroke: url(#cv-g-line); stroke-width: 2.2; opacity: 0;   stroke-dasharray: .075 1; }
-
-/* --------------------------------------------------------------------------
-   Partículas (criadas pelo JS): poucos pontos e folhas, bem discretos
-   -------------------------------------------------------------------------- */
-.cv-particles { position: absolute; inset: 0; pointer-events: none; }
-
-.cv-dot {
-  position: absolute;
-  left: var(--x); top: var(--y);
-  width: var(--s); height: var(--s);
-  border-radius: 50%;
-  background: rgba(150, 210, 120, .9);
-  opacity: var(--o);
-  will-change: transform, opacity;
-}
-
-.cv-leaf {
-  position: absolute;
-  left: var(--x); top: var(--y);
-  width: var(--s); height: var(--s);
-  fill: rgba(86, 156, 66, .75);
-  opacity: var(--o);
-  transform: rotate(var(--r));
-  will-change: transform, opacity;
-}
-
-/* --------------------------------------------------------------------------
-   Textos de canto: pequenos e de baixa opacidade
-   -------------------------------------------------------------------------- */
-.cv-corner {
-  position: absolute;
-  font-size: clamp(9px, .6vw, 11px);
-  line-height: 1.7;
-  font-weight: 500;
-  letter-spacing: .3em;
-  text-transform: uppercase;
-  color: rgba(217, 226, 214, .42);
-}
-.cv-corner span { display: block; }
-
-/* pequeno traço verde acima de cada bloco */
-.cv-corner::before {
-  content: "";
-  display: block;
-  width: 18px; height: 1px;
-  margin-bottom: 1.1em;
-  background: var(--cv-accent);
-  opacity: .55;
-  transform-origin: 0 50%;
-}
-
-.cv-tl { left:  max(3.6vw, env(safe-area-inset-left));  top:    max(5.4vh, env(safe-area-inset-top)); }
-.cv-tr { right: max(3.6vw, env(safe-area-inset-right)); top:    max(5.4vh, env(safe-area-inset-top)); text-align: right; }
-.cv-tr::before { margin-left: auto; transform-origin: 100% 50%; }
-.cv-bl { left:  max(3.6vw, env(safe-area-inset-left));  bottom: max(5.4vh, env(safe-area-inset-bottom)); }
-
-/* --------------------------------------------------------------------------
-   Centro: logo + frase
-   -------------------------------------------------------------------------- */
 .cv-center {
   position: absolute;
   inset: 0;
@@ -151,180 +58,91 @@ html.cv-intro-skip #cv-intro { display: none !important; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding-bottom: 8vh;       /* centro óptico um pouco acima do meio */
+  gap: clamp(20px, 4vh, 36px);
 }
 
 .cv-logo {
-  position: relative;
-  width: clamp(240px, 27vw, 540px);
-  aspect-ratio: 1020 / 464;
-}
-
-/* A mesma imagem original, sem distorção, em três camadas recortadas só
-   para a revelação. Somadas, reproduzem a logo íntegra. */
-.cv-logo img {
-  position: absolute;
-  inset: 0;
-  width: 100%; height: 100%;
   display: block;
+  width: clamp(230px, 32vw, 420px);
+  height: auto;
   user-select: none;
   -webkit-user-drag: none;
 }
-.cv-l-emblem  { clip-path: inset(0 0 38% 0); }
-.cv-l-word    { clip-path: inset(62% 0 15% 0); }
-.cv-l-digital { clip-path: inset(85% 0 0 0); }
 
-.cv-tagline {
-  margin: 3.4vh 0 0;
-  padding-left: .32em;       /* compensa o espaçamento final entre letras */
-  text-align: center;
-  font-size: clamp(10px, .82vw, 15px);
-  line-height: 2;
-  font-weight: 500;
-  letter-spacing: .32em;
-  text-transform: uppercase;
-  color: rgba(220, 230, 216, .84);
+/* Fio de progresso: o único elemento "decorativo", mostra que a espera é curta */
+.cv-bar {
+  display: block;
+  width: clamp(96px, 12vw, 150px);
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(238, 244, 238, .16);
+  overflow: hidden;
 }
-.cv-tagline span { display: block; }
-.cv-t-accent { color: #93cf80; }
+.cv-bar::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--cv-accent);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+}
 
-/* --------------------------------------------------------------------------
-   PULAR: discreto, mas com área de toque confortável e sublinhado fixo
-   -------------------------------------------------------------------------- */
+/* PULAR: botão com borda, rótulo claro e área de toque confortável */
 .cv-skip {
   position: absolute;
-  right:  max(2.6vw, env(safe-area-inset-right));
-  bottom: max(3.6vh, env(safe-area-inset-bottom));
+  right:  max(20px, env(safe-area-inset-right));
+  bottom: max(20px, env(safe-area-inset-bottom));
   display: inline-flex;
   align-items: center;
-  gap: 1.1em;
-  min-width: 44px; min-height: 44px;
-  padding: .8em 1em;
-  border: 0;
-  background: none;
-  color: rgba(217, 226, 214, .72);
+  gap: .6em;
+  min-width: 44px;
+  min-height: 44px;
+  padding: .7em 1.3em;
+  border: 1.5px solid rgba(238, 244, 238, .55);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .06);
+  color: var(--cv-ink);
   font: inherit;
-  font-size: clamp(10px, .72vw, 12px);
+  font-size: .9rem;
   font-weight: 600;
-  letter-spacing: .3em;
-  text-transform: uppercase;
+  letter-spacing: .02em;
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
-  transition: color .25s;
+  transition: background .2s, border-color .2s;
 }
-.cv-skip-label {
-  padding-bottom: .35em;
-  background: linear-gradient(var(--cv-accent), var(--cv-accent)) 0 100% / 100% 1px no-repeat;
-  background-color: transparent;
-  opacity: .95;
-}
-.cv-skip kbd {
-  display: none;
-  padding: .25em .6em;
-  border: 1px solid rgba(217, 226, 214, .26);
-  border-radius: 3px;
-  font: inherit;
-  font-size: .86em;
-  letter-spacing: .1em;
-  color: rgba(217, 226, 214, .55);
-}
-@media (hover: hover) and (pointer: fine) { .cv-skip kbd { display: inline-block; } }
+.cv-skip:hover { background: rgba(255, 255, 255, .14); border-color: #fff; }
+.cv-skip:focus-visible { outline: 2px solid var(--cv-accent); outline-offset: 3px; }
 
-.cv-skip:hover { color: #fff; }
-.cv-skip:focus-visible { outline: 1px solid var(--cv-accent); outline-offset: 2px; border-radius: 3px; color: #fff; }
+/* Entrada */
+.is-playing .cv-bg   { animation: cv-fade .6s ease both; }
+.is-playing .cv-logo { animation: cv-rise .6s var(--cv-ease) .1s both; }
+.is-playing .cv-bar  { animation: cv-fade .4s ease .2s both; }
+.is-playing .cv-bar::after { animation: cv-fill 1.3s linear .2s both; }
+.is-playing .cv-skip { animation: cv-fade .4s ease .2s both; }
 
-/* --------------------------------------------------------------------------
-   Animações de entrada — só os estados "from"; o estado final é o natural.
-   Tudo começa junto quando o JS adiciona .is-playing (após a logo carregar).
-   -------------------------------------------------------------------------- */
-.is-playing .cv-bg { animation: cv-fade 1.1s ease both; }
+@keyframes cv-fade     { from { opacity: 0; } }
+@keyframes cv-rise     { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.98); } }
+@keyframes cv-fill     { to   { transform: scaleX(1); } }
+@keyframes cv-failsafe { to   { opacity: 0; visibility: hidden; pointer-events: none; } }
 
-.is-playing .cv-line-glow,
-.is-playing .cv-line-main  { animation: cv-draw 1.7s var(--cv-ease-soft) .3s both; }
-.is-playing .cv-line-spark { animation: cv-spark 1.7s var(--cv-ease-soft) .9s both; }
-
-.is-playing .cv-dot  { animation: cv-fade 1.4s ease var(--d) both, cv-drift var(--t) ease-in-out var(--d) infinite alternate; }
-.is-playing .cv-leaf { animation: cv-fade 1.4s ease var(--d) both, cv-drift-leaf var(--t) ease-in-out var(--d) infinite alternate; }
-
-.is-playing .cv-l-emblem  { animation: cv-emblem .9s var(--cv-ease) .2s both; }
-.is-playing .cv-l-word    { animation: cv-wipe-x .8s var(--cv-ease-soft) .6s both; }
-.is-playing .cv-l-digital { animation: cv-digital .65s var(--cv-ease) 1s both; }
-
-.is-playing .cv-tagline span:nth-child(1) { animation: cv-rise .8s var(--cv-ease) 1.2s both; }
-.is-playing .cv-tagline span:nth-child(2) { animation: cv-rise .8s var(--cv-ease) 1.45s both; }
-
-.is-playing .cv-corner::before { animation: cv-grow .8s var(--cv-ease) .8s both; }
-.is-playing .cv-corner span    { animation: cv-fade 1s ease calc(.9s + var(--i, 0) * .08s) both; }
-.is-playing .cv-corner span:nth-child(1) { --i: 0; }
-.is-playing .cv-corner span:nth-child(2) { --i: 1; }
-.is-playing .cv-corner span:nth-child(3) { --i: 2; }
-.is-playing .cv-corner span:nth-child(4) { --i: 3; }
-
-.is-playing .cv-skip { animation: cv-fade .8s ease .4s both; }
-
-@keyframes cv-fade       { from { opacity: 0; } }
-@keyframes cv-draw       { from { stroke-dashoffset: 1; } }
-@keyframes cv-grow       { from { transform: scaleX(0); } }
-@keyframes cv-rise       { from { opacity: 0; transform: translate3d(0, 8px, 0); } }
-@keyframes cv-emblem     { from { opacity: 0; transform: translate3d(0, 10px, 0) scale(.975); } }
-@keyframes cv-wipe-x     { from { opacity: 0; clip-path: inset(62% 100% 15% 0); } }
-@keyframes cv-digital    { from { opacity: 0; clip-path: inset(85% 50% 0 50%); } }
-@keyframes cv-spark {
-  0%   { opacity: 0;   stroke-dashoffset: .075; }
-  14%  { opacity: .85; }
-  86%  { opacity: .85; }
-  100% { opacity: 0;   stroke-dashoffset: -1; }
-}
-@keyframes cv-drift      { to { transform: translate3d(var(--dx), var(--dy), 0); } }
-@keyframes cv-drift-leaf { to { transform: translate3d(var(--dx), var(--dy), 0) rotate(calc(var(--r) + 22deg)); } }
-@keyframes cv-failsafe   { to { opacity: 0; visibility: hidden; pointer-events: none; } }
-
-/* --------------------------------------------------------------------------
-   Saída: o conteúdo some primeiro e o fundo dissolve em seguida, revelando
-   o site por baixo (que já começa a animar o hero). Só opacity/transform.
-   -------------------------------------------------------------------------- */
+/* Saída: dissolve revelando o site por baixo */
 .cv-intro.is-leaving {
   pointer-events: none;
-  animation: cv-leave .8s cubic-bezier(.4, 0, .2, 1) .1s both;
+  animation: cv-leave .45s ease both;
 }
-.cv-intro.is-leaving .cv-content { animation: cv-content-out .6s cubic-bezier(.4, 0, .2, 1) both; }
-
-@keyframes cv-leave       { to { opacity: 0; } }
-@keyframes cv-content-out { to { opacity: 0; transform: translate3d(0, -8px, 0); } }
-
-/* --------------------------------------------------------------------------
-   Tablets e celulares
-   -------------------------------------------------------------------------- */
-@media (max-width: 1024px) {
-  .cv-logo { width: clamp(240px, 42vw, 440px); }
-  .cv-tagline { font-size: clamp(10px, 1.3vw, 13px); }
-  .cv-corner { font-size: 9px; }
-}
+@keyframes cv-leave { to { opacity: 0; } }
 
 @media (max-width: 640px) {
-  .cv-logo    { width: 68vw; }
-  .cv-center  { padding-bottom: 10vh; }
-  .cv-tagline { margin-top: 3vh; font-size: 10px; letter-spacing: .24em; padding-left: .24em; }
-  .cv-corner  { font-size: 8px; letter-spacing: .24em; color: rgba(217, 226, 214, .38); }
-  .cv-tl { left:  max(5.5vw, env(safe-area-inset-left));  top: max(4vh, env(safe-area-inset-top)); }
-  .cv-tr { right: max(5.5vw, env(safe-area-inset-right)); top: max(4vh, env(safe-area-inset-top)); }
-  .cv-bl { left:  max(5.5vw, env(safe-area-inset-left));  bottom: max(4vh, env(safe-area-inset-bottom)); }
-  .cv-skip { right: max(3vw, env(safe-area-inset-right)); bottom: max(2.4vh, env(safe-area-inset-bottom)); font-size: 10px; }
+  .cv-logo { width: 66vw; }
+  .cv-skip { right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); }
 }
 
-/* Celular deitado / telas baixas */
 @media (max-height: 520px) and (orientation: landscape) {
-  .cv-center  { padding-bottom: 6vh; }
-  .cv-logo    { width: min(24vw, 30vh * 2.2); }
-  .cv-tagline { margin-top: 2vh; line-height: 1.8; }
-  .cv-bl      { display: none; }
+  .cv-logo { width: min(30vw, 34vh * 2.2); }
 }
 
-/* --------------------------------------------------------------------------
-   Movimento reduzido: sem animações. A composição aparece estática (linha já
-   traçada, sem partículas), fica cerca de 1,4 s e some com um fade curto.
-   -------------------------------------------------------------------------- */
+/* Movimento reduzido: sem animações (e o guard já nem mostra a vinheta) */
 @media (prefers-reduced-motion: reduce) {
   .cv-intro *, .cv-intro *::before, .cv-intro *::after { animation: none !important; }
-  .cv-intro.is-leaving { animation: cv-leave .4s ease both !important; }
+  .cv-intro.is-leaving { animation: cv-leave .2s ease both !important; }
 }
