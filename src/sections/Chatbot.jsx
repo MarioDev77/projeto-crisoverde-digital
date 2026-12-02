@@ -1,3 +1,4 @@
+import Reveal from '../components/Reveal.jsx';
 import { crisoIaLogo } from '../assets';
 import { LINKS } from '../links';
 
@@ -22,8 +23,8 @@ export default function Chatbot() {
             {TAGS.map((tag) => <span key={tag}>{tag}</span>)}
           </div>
           <ul className="cb-feats">
-            {FEATURES.map(([title, text]) => (
-              <li key={title}><strong>{title}</strong><span>{text}</span></li>
+            {FEATURES.map(([title, text], i) => (
+              <Reveal as="li" key={title} style={{ '--i': i }}><strong>{title}</strong><span>{text}</span></Reveal>
             ))}
           </ul>
         </div>

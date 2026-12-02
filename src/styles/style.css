@@ -1277,6 +1277,67 @@ section:not(.hero) .btn-primary:hover { background: #135939; }
 .cb-link { font-size: .8rem; color: #B7D9C6; text-decoration: underline; text-underline-offset: 3px; }
 .cb-fine { padding-top: 18px; border-top: 1px solid rgba(255,255,255,.08); font-size: .72rem; color: var(--gray-mid); line-height: 1.6; max-width: 340px; }
 @media (max-width: 900px) { .cb-grid { grid-template-columns: 1fr; } }
+
+/* ── CRISO.IA: microinterações (tags de assunto e cards informativos) ── */
+/* Tags: elevação + escala + fundo e borda mint + brilho (shine) único; pressionar afunda */
+.cb-tags span {
+  position: relative; overflow: hidden; isolation: isolate; -webkit-tap-highlight-color: transparent;
+  transition: transform .3s var(--ease-out), background-color .3s ease, border-color .3s ease, color .3s ease, box-shadow .3s ease;
+}
+.cb-tags span::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 55%; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,.28) 50%, transparent 100%);
+  transform: translateX(-130%) skewX(-18deg);
+}
+.cb-tags span:active::after { transform: translateX(260%) skewX(-18deg); transition: transform .7s var(--ease-out); }
+.cb-tags span:active {
+  transform: scale(.96); background: rgba(95,174,135,.22); border-color: rgba(143,220,175,.7);
+  box-shadow: none; transition-duration: .12s;
+}
+
+/* Cards: o hover é só reforço visual; o texto não muda de lugar nem de tamanho de fonte */
+.cb-feats li.reveal {
+  position: relative; isolation: isolate; opacity: 1; transform: none; -webkit-tap-highlight-color: transparent;
+  transition: transform .35s var(--ease-out), background-color .35s ease, border-color .35s ease, box-shadow .35s ease;
+}
+.cb-feats li.reveal:not(.visible) { opacity: 0; }
+.cb-feats li.reveal.visible { animation: cb-feat-in .6s var(--ease-out) backwards; animation-delay: calc(var(--i, 0) * 90ms); }
+@keyframes cb-feat-in { from { opacity: 0; transform: translateY(14px); } }
+/* Iluminação do fundo: gradiente que acende da esquerda */
+.cb-feats li::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(90deg, rgba(95,174,135,.2) 0%, rgba(95,174,135,0) 65%);
+  opacity: 0; transition: opacity .4s ease;
+}
+.cb-feats strong { transition: color .3s ease; }
+.cb-feats li.reveal:active {
+  transform: scale(.995); background: rgba(255,255,255,.07); border-color: rgba(95,174,135,.35); border-left-color: #8fdcaf;
+  transition-duration: .12s;
+}
+.cb-feats li.reveal:active::after { opacity: 1; }
+.cb-feats li.reveal:active strong { color: #c4f3d9; }
+
+@media (hover: hover) and (pointer: fine) {
+  .cb-tags span:hover {
+    transform: translateY(-2px) scale(1.04);
+    background: rgba(95,174,135,.22); border-color: rgba(143,220,175,.8); color: #e6f7ee;
+    box-shadow: 0 6px 16px rgba(95,174,135,.25);
+  }
+  .cb-tags span:hover::after { transform: translateX(260%) skewX(-18deg); transition: transform .7s var(--ease-out); }
+  .cb-feats li.reveal:hover {
+    transform: translateY(-4px) scale(1.01);
+    background: rgba(255,255,255,.07); border-color: rgba(95,174,135,.35); border-left-color: #8fdcaf;
+    box-shadow: 0 10px 26px rgba(95,174,135,.16), -6px 0 14px -6px rgba(95,174,135,.6);
+  }
+  .cb-feats li.reveal:hover::after { opacity: 1; }
+  .cb-feats li.reveal:hover strong { color: #c4f3d9; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cb-tags span, .cb-feats li.reveal { transition: background-color .2s ease, border-color .2s ease, color .2s ease, box-shadow .2s ease; }
+  .cb-tags span::after { display: none; }
+  .cb-feats li.reveal.visible { animation: none; }
+  .cb-tags span:hover, .cb-tags span:active, .cb-feats li.reveal:hover, .cb-feats li.reveal:active { transform: none; }
+}
 /* Widget flutuante */
 .cv-widget-btn { position: fixed; bottom: calc(28px + env(safe-area-inset-bottom, 0px)); right: calc(28px + env(safe-area-inset-right, 0px)); width: 60px; height: 60px; background: #085041; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 24px rgba(8,80,65,.45); z-index: 9000; transition: transform .2s, box-shadow .2s, opacity .2s; }
 .cv-widget-btn:hover { transform: scale(1.08); box-shadow: 0 6px 32px rgba(8,80,65,.6); }
