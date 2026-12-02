@@ -22,3 +22,5 @@ export { default as ods4 } from './img/ods4.jpeg';
 export { default as ods11 } from './img/ods11.jpeg';
 export { default as ods12 } from './img/ods12.jpeg';
 export { default as ods13 } from './img/ods13.jpeg';
+export { default as posterRoteiro1Hd } from './img/thumbs/roteiro_parte_1-hd.jpg';
+export { default as posterRoteiro2Hd } from './img/thumbs/roteiro_2-hd.jpg';

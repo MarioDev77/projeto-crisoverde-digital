@@ -70,7 +70,7 @@
 .btn,
 .cb-btn,
 .cvd-cta-btn,
-.cvd-modal-ig,
+.vc-ig,
 .social-link,
 .cv-skip {
   -webkit-backdrop-filter: var(--glass-blur);
@@ -132,7 +132,7 @@ section:not(.hero) .btn-primary:hover {
 .cvd-cta-gold { background: rgba(216, 168, 62, .12); }
 .cvd-cta-gold:hover { background: rgba(216, 168, 62, .22); }
 
-.cvd-modal-ig { box-shadow: var(--glass-edge); }
+.vc-ig { box-shadow: var(--glass-edge); }
 
 .social-link { background: rgba(255, 255, 255, .06); box-shadow: var(--glass-edge); }
 
@@ -140,8 +140,8 @@ section:not(.hero) .btn-primary:hover {
 .cv-skip { box-shadow: var(--glass-edge); }
 
 /* Botões de play sobre as miniaturas: vidro claro, ícone verde escuro */
-.cvd-play-btn,
-.cvd-thumb-play {
+.vc-play,
+.vc-card-play {
   background: rgba(255, 255, 255, .50);
   border: 1px solid rgba(255, 255, 255, .65);
   -webkit-backdrop-filter: blur(12px) saturate(170%);
@@ -164,7 +164,7 @@ section:not(.hero) .btn-primary:hover {
   .navbar:not(.scrolled) .nav-inner { -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%); }
   .navbar.scrolled { -webkit-backdrop-filter: blur(12px) saturate(150%); backdrop-filter: blur(12px) saturate(150%); }
   /* botões ficam sobre fundos sólidos: o desfoque não agrega e custa desempenho */
-  .btn, .cb-btn, .cvd-cta-btn, .cvd-modal-ig, .social-link, .cv-skip { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .btn, .cb-btn, .cvd-cta-btn, .vc-ig, .social-link, .cv-skip { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 
 /* ── FALLBACKS ──────────────────────────────────────────────────────────── */
@@ -174,15 +174,15 @@ section:not(.hero) .btn-primary:hover {
   .navbar:not(.scrolled) .nav-inner { background: rgba(5, 28, 20, .88); }
   .navbar.scrolled, .nav-mobile { background: rgba(247, 246, 240, .96); }
   .cv-widget-btn { background: #085041; }
-  .cvd-play-btn, .cvd-thumb-play { background: rgba(255, 255, 255, .9); }
+  .vc-play, .vc-card-play { background: rgba(255, 255, 255, .9); }
 }
 
 /* Quem pede menos transparência (acessibilidade): sem desfoque, fundos sólidos */
 @media (prefers-reduced-transparency: reduce) {
   .navbar:not(.scrolled) .nav-inner { background: rgba(5, 28, 20, .92); }
   .navbar.scrolled, .nav-mobile { background: rgba(247, 246, 240, .98); }
-  .navbar *, .btn, .cb-btn, .cvd-cta-btn, .cvd-modal-ig, .social-link, .cv-skip,
-  .cvd-play-btn, .cvd-thumb-play, .cv-widget-btn, .navbar, .nav-mobile, .nav-inner {
+  .navbar *, .btn, .cb-btn, .cvd-cta-btn, .vc-ig, .social-link, .cv-skip,
+  .vc-play, .vc-card-play, .cv-widget-btn, .navbar, .nav-mobile, .nav-inner {
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }
