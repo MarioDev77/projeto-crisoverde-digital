@@ -17,7 +17,8 @@ const DEPOIMENTOS = [
 ];
 
 const N = DEPOIMENTOS.length;
-const INTERVAL = 4500;                 // ms de cada depoimento em destaque
+const INTERVAL = 3000;                 // ms de cada depoimento em destaque
+const INTERVAL_REDUCED = 5000;         // com movimento reduzido: troca mais calma (e sem deslizar)
 const OFFSETS = [-3, -2, -1, 0, 1, 2, 3]; // posições renderizadas ao redor do card ativo
 const SWIPE_MIN = 50;                  // px para contar como "arrastar"
 const mod = (a, n) => ((a % n) + n) % n;
@@ -37,7 +38,7 @@ export default function Depoimentos() {
   const rootRef = useRef(null);
   const swipeX = useRef(null);
 
-  // prefers-reduced-motion: sem rotação automática, só navegação manual
+  // prefers-reduced-motion: continua automático, mas sem deslizar (só troca com fade) e mais devagar
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
     const sync = () => setReduced(mq.matches);
@@ -50,7 +51,7 @@ export default function Depoimentos() {
   useEffect(() => {
     const el = rootRef.current;
     if (!el) return undefined;
-    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.25 });
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.1 });
     io.observe(el);
     return () => io.disconnect();
   }, []);
@@ -62,14 +63,14 @@ export default function Depoimentos() {
     return () => document.removeEventListener('visibilitychange', sync);
   }, []);
 
-  const running = !reduced && !userPaused && !hovered && !focused && inView && !tabHidden;
+  const running = !userPaused && !hovered && !focused && inView && !tabHidden;
 
   // O timer reinicia a cada mudança de `pos`, então navegar manualmente dá o tempo completo de leitura
   useEffect(() => {
     if (!running) return undefined;
-    const id = setTimeout(() => setPos((p) => p + 1), INTERVAL);
+    const id = setTimeout(() => setPos((p) => p + 1), reduced ? INTERVAL_REDUCED : INTERVAL);
     return () => clearTimeout(id);
-  }, [running, pos]);
+  }, [running, pos, reduced]);
 
   const go = useCallback((delta) => setPos((p) => p + delta), []);
   const current = mod(pos, N);
@@ -176,8 +177,7 @@ export default function Depoimentos() {
             <button type="button" className="depo-btn" onClick={() => go(1)} aria-label="Próximo depoimento">
               <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" /></svg>
             </button>
-            {!reduced && (
-              <button
+            <button
                 type="button"
                 className="depo-btn depo-btn--pause"
                 onClick={() => setUserPaused((v) => !v)}
@@ -189,8 +189,7 @@ export default function Depoimentos() {
                 ) : (
                   <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor" /></svg>
                 )}
-              </button>
-            )}
+            </button>
           </div>
         </Reveal>
       </div>
