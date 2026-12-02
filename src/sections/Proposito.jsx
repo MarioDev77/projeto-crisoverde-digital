@@ -1,4 +1,5 @@
 import Reveal from '../components/Reveal.jsx';
+import ProgressBar from '../components/ProgressBar.jsx';
 import { propositoProblema } from '../assets';
 
 const TAGS = ['Reciclagem', 'Educação', 'Sustentabilidade', 'Gamificação', 'Impacto Social'];
@@ -31,14 +32,8 @@ export default function Proposito() {
               <div className="paradoxo-label">O Paradoxo Ambiental</div>
               <p className="paradoxo-lead">Saber não é o mesmo que fazer.</p>
               <div className="paradoxo-bars">
-                <div className="pbar" style={{ '--w': '74%' }}>
-                  <div className="pbar-head"><span>Sabem identificar recicláveis</span><strong className="green">74%</strong></div>
-                  <div className="pbar-track" aria-hidden="true"><span></span></div>
-                </div>
-                <div className="pbar pbar--gold" style={{ '--w': '13.8%' }}>
-                  <div className="pbar-head"><span>Realizam a separação efetiva dos resíduos</span><strong className="gold">13,8%</strong></div>
-                  <div className="pbar-track" aria-hidden="true"><span></span></div>
-                </div>
+                <ProgressBar label="Sabem identificar recicláveis" value={74} tone="green" />
+                <ProgressBar label="Realizam a separação efetiva dos resíduos" value={13.8} tone="gold" delay={250} />
               </div>
               <p className="paradoxo-footer">O Crisoverde Digital fecha essa lacuna</p>
               <p className="paradoxo-src">Fonte: pesquisa do projeto Crisoverde Digital.</p>

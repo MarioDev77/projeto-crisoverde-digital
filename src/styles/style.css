@@ -585,11 +585,44 @@ section:not(.hero) .btn-primary:hover { background: #135939; }
 .proposito-text strong { color: var(--ink); font-weight: 700; }
 .proposito-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .ptag {
+  position: relative; overflow: hidden; isolation: isolate;
   background: var(--green-soft);
   border: 1px solid rgba(23,107,69,0.16);
   color: var(--green-mid);
   font-size: 0.8rem; font-weight: 600;
   padding: 6px 14px; border-radius: 20px;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+  transition: transform .3s var(--ease-out), box-shadow .3s var(--ease-out), border-color .3s var(--ease-out);
+}
+/* Brilho (shine): faixa translúcida que cruza o botão uma única vez, da esquerda para a direita */
+.ptag::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 55%; z-index: -1;
+  background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,.55) 50%, transparent 100%);
+  transform: translateX(-130%) skewX(-18deg);
+  pointer-events: none;
+}
+.ptag:hover::after, .ptag:active::after { transform: translateX(260%) skewX(-18deg); transition: transform .7s var(--ease-out); }
+.ptag:focus-visible { outline: 2px solid var(--green-mid); outline-offset: 3px; }
+/* Elevação + escala + glow verde: só em dispositivos com mouse */
+@media (hover: hover) and (pointer: fine) {
+  .ptag:hover {
+    transform: translateY(-3px) scale(1.04);
+    border-color: rgba(23,107,69,.5);
+    box-shadow: 0 8px 18px rgba(23,107,69,.22), 0 0 0 3px rgba(95,174,135,.16), 0 0 18px rgba(95,174,135,.35);
+  }
+}
+/* Pressionamento (mouse e toque): afunda como um botão físico e volta suavemente */
+.ptag:active {
+  transform: translateY(0) scale(.96);
+  border-color: rgba(23,107,69,.5);
+  box-shadow: 0 2px 6px rgba(23,107,69,.2);
+  transition-duration: .12s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ptag { transition: border-color .2s ease, box-shadow .2s ease; will-change: auto; }
+  .ptag::after { display: none; }
+  .ptag:hover, .ptag:active { transform: none; }
 }
 
 /* Paradoxo card — bloco editorial, não dashboard */
@@ -615,9 +648,17 @@ section:not(.hero) .btn-primary:hover { background: #135939; }
 .pbar-head .green { color: #8fdcaf; }
 .pbar-head .gold { color: var(--gold); }
 .pbar-track { height: 12px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; }
-.pbar-track span { display: block; height: 100%; width: var(--w); border-radius: inherit; background: #5FAE87; transition: width 1s var(--ease-out) .25s; }
+/* Carregamento das barras: a largura anima até o valor (--w); o número sobe em ProgressBar.jsx.
+   Sem JS ou com movimento reduzido, a barra aparece já no valor final. */
+.pbar { --pbar-time: 1600ms; }
+.pbar-track span {
+  display: block; height: 100%; width: var(--w); border-radius: inherit; background: #5FAE87;
+  transition: width var(--pbar-time) cubic-bezier(.33,1,.68,1) var(--pbar-delay, 0ms);
+}
 .pbar--gold .pbar-track span { background: var(--gold); }
-.reveal:not(.visible) .pbar-track span { width: 0; }   /* as barras crescem quando o card aparece */
+.pbar.is-armed .pbar-track span { width: 0; transition: none; }
+.pbar-head strong { font-variant-numeric: tabular-nums; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 .paradoxo-footer {
   text-align: left; font-size: 1rem; color: #8fdcaf;
   font-family: var(--font-display); font-style: italic; font-weight: 600;
