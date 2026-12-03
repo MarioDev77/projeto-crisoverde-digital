@@ -1493,14 +1493,33 @@ section:not(.hero) .btn-primary:hover { background: #135939; }
   .pbar-head strong { font-size: 1.6rem; }
 }
 
-/* Rodapé no celular: grupos empilhados, identidade centralizada */
+/* Rodapé no celular: compacto — identidade centralizada no topo, "Navegação" e "Projeto" lado a lado.
+   Tudo fica à esquerda do botão flutuante da CRISO.IA, que não cobre nenhum link. */
 @media (max-width: 560px) {
-  .footer { padding-top: 44px; }
-  .footer-inner { grid-template-columns: 1fr; gap: 34px; padding-bottom: 36px; text-align: center; }
-  .footer-brand { display: flex; flex-direction: column; align-items: center; }
-  .footer-escola { margin-left: auto; margin-right: auto; }
-  .footer-links-col { align-items: center; }
-  .footer-links-col h5::after { left: 50%; transform: translateX(-50%); }
-  .footer-bottom .footer-tag { gap: 12px; }
+  .footer { padding-top: 32px; }
+  .footer-inner {
+    display: flex; flex-wrap: wrap; justify-content: flex-start;
+    column-gap: clamp(20px, 8vw, 40px); row-gap: 24px; padding: 0 0 22px;
+  }
+  .footer-brand { flex: 0 0 100%; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .footer-links-col:nth-of-type(1) { margin-left: 10px; }
+  .footer-logos { margin-bottom: 10px; }
+  .footer-logo { width: 38px; height: 38px; }
+  .footer-name { font-size: 1.15rem; margin-bottom: 2px; }
+  .footer-sub { font-size: .8rem; margin-bottom: 6px; }
+  .footer-escola { font-size: .74rem; line-height: 1.5; margin: 0 auto 14px; }
+  .social-link { width: 40px; height: 40px; }
+  .footer-social { gap: 10px; }
+  .footer-links-col { align-items: flex-start; text-align: left; }
+  .footer-links-col h5 { font-size: .68rem; letter-spacing: .12em; padding-bottom: 8px; margin-bottom: 8px; }
+  .footer-links-col h5::after { left: 0; transform: none; width: 20px; }
+  .footer-links-col a { font-size: .86rem; min-height: 34px; margin: 0; }
+  .footer-bottom { padding-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+  .footer-bottom::before { margin-bottom: 22px; }
+  .footer-bottom .footer-tag { gap: 12px; margin-bottom: 14px; font-size: 1rem; }
   .footer-tag::before, .footer-tag::after { flex-basis: 32px; }
+  .footer-meta { gap: 2px; }
+  .footer-bottom .footer-meta p { font-size: .74rem; }
+  .footer-legal a, .footer-legal button { padding: 8px 4px; font-size: .76rem; }
+  .footer-dev-link { padding: 6px 2px; }
 }
