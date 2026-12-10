@@ -1,8 +1,7 @@
 import Reveal from '../components/Reveal.jsx';
 import ProgressBar from '../components/ProgressBar.jsx';
+import TagCards from '../components/TagCards.jsx';
 import { propositoProblema } from '../assets';
-
-const TAGS = ['Reciclagem', 'Educação', 'Sustentabilidade', 'Gamificação', 'Impacto Social'];
 
 export default function Proposito() {
   return (
@@ -15,10 +14,8 @@ export default function Proposito() {
             <Reveal as="p">O <strong>CRISOVERDE DIGITAL</strong> nasceu para transformar educação ambiental em comportamento real.</Reveal>
             <Reveal as="p">Mais do que ensinar, nosso projeto cria experiências práticas e digitais capazes de desenvolver hábitos sustentáveis e gerar impacto positivo na comunidade de Crisópolis e região.</Reveal>
             <Reveal as="p">Acreditamos que a mudança começa quando o conhecimento encontra a experiência — e é exatamente isso que construímos: <strong>pontes entre o saber e o fazer.</strong></Reveal>
-            <Reveal className="proposito-tags">
-              {TAGS.map((tag) => (
-                <span key={tag} className="ptag"> {tag}</span>
-              ))}
+            <Reveal className="proposito-tags-reveal">
+              <TagCards />
             </Reveal>
             <Reveal as="a" href="#jogos" className="proposito-cta">Ver os jogos <span aria-hidden="true">→</span></Reveal>
           </div>

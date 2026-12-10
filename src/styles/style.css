@@ -583,12 +583,15 @@ section:not(.hero) .btn-primary:hover { background: #135939; }
   font-size: 1.02rem; line-height: 1.8; color: #3f4a43; margin-bottom: 20px;
 }
 .proposito-text strong { color: var(--ink); font-weight: 700; }
-.proposito-tags { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.proposito-tags-reveal { margin-top: 6px; }
+.proposito-tags-wrap { position: relative; }
+.proposito-tags { display: flex; flex-wrap: wrap; gap: 10px; }
 .ptag {
   position: relative; overflow: hidden; isolation: isolate;
   background: var(--green-soft);
   border: 1px solid rgba(23,107,69,0.16);
   color: var(--green-mid);
+  font-family: inherit; line-height: inherit; cursor: pointer;
   font-size: 0.8rem; font-weight: 600;
   padding: 6px 14px; border-radius: 20px;
   -webkit-tap-highlight-color: transparent;
@@ -623,6 +626,99 @@ section:not(.hero) .btn-primary:hover { background: #135939; }
   .ptag { transition: border-color .2s ease, box-shadow .2s ease; will-change: auto; }
   .ptag::after { display: none; }
   .ptag:hover, .ptag:active { transform: none; }
+}
+
+/* Tag ativa (card aberto) */
+.ptag.is-active {
+  background: var(--green-mid); color: #fff; border-color: var(--green-mid);
+  box-shadow: 0 8px 18px rgba(23,107,69,.28), 0 0 0 3px rgba(95,174,135,.22);
+}
+.ptag.is-active::after { display: none; }
+
+/* Card de significado: vidro verde que "brota" da tag, com spotlight que segue o mouse */
+.ptag-card {
+  position: absolute; z-index: 30; max-width: 100%;
+  border-radius: 16px; isolation: isolate;
+  background: linear-gradient(155deg, rgba(18,59,41,.94), rgba(14,56,39,.90));
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid rgba(95,174,135,.35);
+  box-shadow: 0 24px 50px rgba(14,56,39,.32), 0 0 0 1px rgba(255,255,255,.04) inset, 0 1px 0 rgba(255,255,255,.18) inset;
+  --mx: 50%; --my: 0%;
+  will-change: transform, opacity, filter;
+}
+.ptag-card[data-state="open"] { animation: ptag-card-in .6s cubic-bezier(.2,1.1,.3,1) both; }
+.ptag-card[data-state="closing"] { animation: ptag-card-out .26s cubic-bezier(.4,0,1,1) both; pointer-events: none; }
+@keyframes ptag-card-in {
+  0%   { opacity: 0; transform: translateY(-6px) scale(.55); filter: blur(10px); }
+  55%  { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes ptag-card-out {
+  to { opacity: 0; transform: translateY(-4px) scale(.7); filter: blur(6px); }
+}
+.ptag-card-arrow {
+  position: absolute; top: -7px; left: calc(var(--arrow) - 7px); width: 14px; height: 14px; z-index: 2;
+  background: rgb(18,59,41); border-left: 1px solid rgba(95,174,135,.35); border-top: 1px solid rgba(95,174,135,.35);
+  transform: rotate(45deg); border-top-left-radius: 4px;
+}
+/* Spotlight: luz suave sob o texto (baixa opacidade para não atrapalhar a leitura) */
+.ptag-card-spot {
+  position: absolute; inset: 0; z-index: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(220px circle at var(--mx) var(--my), rgba(95,174,135,.26), rgba(216,168,62,.07) 45%, transparent 70%);
+  transition: opacity .35s ease;
+}
+.ptag-card:hover .ptag-card-spot { opacity: 1; }
+/* Brilho que atravessa o card uma vez ao abrir */
+.ptag-card-shine {
+  position: absolute; inset: 0; z-index: 0; border-radius: inherit; overflow: hidden; pointer-events: none;
+}
+.ptag-card-shine::before {
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%;
+  background: linear-gradient(105deg, transparent, rgba(255,255,255,.16), transparent);
+  transform: translateX(-130%) skewX(-18deg);
+}
+.ptag-card[data-state="open"] .ptag-card-shine::before { animation: ptag-shine .9s .25s var(--ease-out) both; }
+@keyframes ptag-shine { to { transform: translateX(300%) skewX(-18deg); } }
+
+.ptag-card-body { position: relative; z-index: 1; display: flex; gap: 14px; align-items: flex-start; padding: 20px 44px 20px 20px; }
+.ptag-card-icon {
+  flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px;
+  color: var(--green-accent); background: rgba(95,174,135,.14); border: 1px solid rgba(95,174,135,.3);
+}
+.ptag-card-kicker { display: block; font-size: .66rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+.proposito-text .ptag-card-title { font-family: var(--font-display); font-size: 1.3rem; line-height: 1.2; color: #fff; margin: 0 0 6px; }
+.proposito-text .ptag-card-text { font-size: .9rem; line-height: 1.6; color: #d7e8de; margin: 0; }
+.ptag-card-close {
+  position: absolute; top: 10px; right: 10px; width: 28px; height: 28px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; color: #b7d9c6; background: rgba(255,255,255,.06); cursor: pointer;
+  transition: background-color .2s ease, color .2s ease, transform .3s var(--ease-out);
+}
+.ptag-card-close:hover { background: rgba(255,255,255,.16); color: #fff; transform: rotate(90deg); }
+.ptag-card-close:focus-visible { outline: 2px solid var(--green-accent); outline-offset: 2px; }
+
+/* Entrada escalonada do conteúdo */
+.ptag-card[data-state="open"] .ptag-card-icon { animation: ptag-pop .55s .12s cubic-bezier(.2,1.4,.4,1) both; }
+.ptag-card[data-state="open"] .ptag-card-kicker { animation: ptag-rise .5s .18s var(--ease-out) both; }
+.ptag-card[data-state="open"] .ptag-card-title { animation: ptag-rise .5s .24s var(--ease-out) both; }
+.ptag-card[data-state="open"] .ptag-card-text { animation: ptag-rise .5s .32s var(--ease-out) both; }
+@keyframes ptag-pop { from { opacity: 0; transform: scale(.4) rotate(-20deg); } to { opacity: 1; transform: none; } }
+@keyframes ptag-rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 520px) {
+  .ptag { min-height: 40px; }
+  .ptag-card-body { padding: 18px 42px 18px 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ptag-card[data-state="open"] { animation: ptag-fade .2s ease both; }
+  .ptag-card[data-state="closing"] { animation: ptag-fade-out .15s ease both; }
+  .ptag-card[data-state="open"] .ptag-card-icon,
+  .ptag-card[data-state="open"] .ptag-card-kicker,
+  .ptag-card[data-state="open"] .ptag-card-title,
+  .ptag-card[data-state="open"] .ptag-card-text,
+  .ptag-card[data-state="open"] .ptag-card-shine::before { animation: none; }
+  .ptag-card-spot { display: none; }
+  @keyframes ptag-fade { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes ptag-fade-out { to { opacity: 0; } }
 }
 
 /* Paradoxo card — bloco editorial, não dashboard */
