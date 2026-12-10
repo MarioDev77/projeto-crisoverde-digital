@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import CategoryIcon from './CategoryIcon.jsx';
+import CategoryIcon from './category-icons';
 
 /* Tags do Propósito: hover pulsa (CSS .ptag) e o clique abre um card de vidro
    com o significado resumido. Um único card compartilhado, ancorado na tag ativa. */
@@ -27,7 +27,9 @@ export default function TagCards() {
   const timer = useRef(null);
   const [shown, setShown] = useState(null);   // id do card montado
   const [leaving, setLeaving] = useState(false);
-  const [replay, setReplay] = useState(0);   // reinicia as animações de uma execução ao clicar no ícone
+  const [replay, setReplay] = useState(0);   // reinicia as animações de uma execução (abrir o card / clicar no ícone)
+  const [hot, setHot] = useState(null);       // { id, n }: tag cujo ícone faz a reação curta de hover/foco
+  const hotTimer = useRef(null);
   const [pos, setPos] = useState({ left: 0, top: 0, arrow: 40, ox: 40 });
 
   const place = useCallback((id) => {
@@ -85,7 +87,23 @@ export default function TagCards() {
     };
   }, [shown, close, place]);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => () => { clearTimeout(timer.current); clearTimeout(hotTimer.current); }, []);
+
+  /* Reação curta do ícone na tag (hover do mouse ou foco por teclado). Dura 1,5 s e termina sozinha:
+     não reinicia enquanto está tocando, então passar o mouse várias vezes não empilha animações. */
+  const heat = (id) => {
+    if (hot) return;
+    setHot({ id, n: Date.now() });
+    hotTimer.current = setTimeout(() => setHot(null), 1500);
+  };
+
+  /* Reposiciona o card se o layout mudar (fontes carregando, quebra de linha das tags, rotação do celular) */
+  useEffect(() => {
+    if (!shown || typeof ResizeObserver === 'undefined' || !wrapRef.current) return undefined;
+    const ro = new ResizeObserver(() => place(shown));
+    ro.observe(wrapRef.current);
+    return () => ro.disconnect();
+  }, [shown, place]);
 
   /* Spotlight: o brilho acompanha o ponteiro dentro do card */
   const onMove = (e) => {
@@ -108,8 +126,14 @@ export default function TagCards() {
             aria-expanded={shown === it.id && !leaving}
             aria-controls="ptag-card"
             onClick={() => toggle(it.id)}
+            onPointerEnter={(e) => { if (e.pointerType === 'mouse') heat(it.id); }}
+            onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) heat(it.id); }}
           >
-            <CategoryIcon name={it.icon} />
+            <CategoryIcon
+              name={it.icon}
+              playing={hot?.id === it.id && !(shown === it.id && !leaving)}
+              replayKey={hot?.id === it.id ? hot.n : 0}
+            />
             <span>{it.label}</span>
           </button>
         ))}

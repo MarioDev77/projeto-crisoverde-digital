@@ -1,0 +1,72 @@
+/* Ícones das categorias (seção Propósito).
+   Todas as animações ligam pela classe .is-animating no .ci-host (controlada pelo React):
+   - no card: enquanto o painel está aberto (as contínuas param ao fechar);
+   - na tag: um disparo curto ao passar o mouse / focar pelo teclado.
+   Nomes de classe e keyframes têm prefixo "ci-" para não colidir com o resto do site. */
+
+.ci-host { display: inline-flex; line-height: 0; }
+.ci-host svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* ── Reciclagem: o símbolo inteiro gira como uma única peça ── */
+.ci-rec-mark { transform-box: view-box; transform-origin: 50% 50%; }
+.ci-host.is-animating .ci-rec-mark { animation: ci-rec-spin 900ms cubic-bezier(.22,.72,.2,1) both; }
+@keyframes ci-rec-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+/* ── Educação: a folha inteira da direita vira em torno da lombada ── */
+.ci-edu-flip { transform-box: view-box; transform-origin: 50% 55%; will-change: transform; }
+.ci-host.is-animating .ci-edu-flip { animation: ci-edu-turn 1.25s cubic-bezier(.45,.05,.2,1) both; }
+@keyframes ci-edu-turn {
+  0%, 100% { transform: perspective(460px) rotateY(0deg); }
+  38%      { transform: perspective(460px) rotateY(-72deg); }
+  58%, 70% { transform: perspective(460px) rotateY(-165deg); }
+  88%      { transform: perspective(460px) rotateY(-28deg); }
+}
+
+/* ── Sustentabilidade: brisa contínua (no card) ── */
+.ci-sus-stem { transform-origin: 64px 108px; }
+.ci-sus-leaf-l { transform-origin: 62px 65px; }
+.ci-sus-leaf-r { transform-origin: 67px 49px; }
+.ci-host.is-animating .ci-sus-stem { animation: ci-sus-sway 2.4s ease-in-out infinite alternate; }
+.ci-host.is-animating .ci-sus-leaf-l { animation: ci-sus-leaf-l 2.4s ease-in-out infinite alternate; }
+.ci-host.is-animating .ci-sus-leaf-r { animation: ci-sus-leaf-r 2.4s ease-in-out infinite alternate; }
+@keyframes ci-sus-sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+@keyframes ci-sus-leaf-l { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
+@keyframes ci-sus-leaf-r { from { transform: rotate(6deg); } to { transform: rotate(-7deg); } }
+
+/* ── Gamificação: controle inclina e botões pressionam ── */
+.ci-gam-controller { transform-origin: 64px 66px; }
+.ci-gam-buttons { transform-origin: 87px 61px; }
+.ci-host.is-animating .ci-gam-controller { animation: ci-gam-bop .55s ease-in-out 2; }
+.ci-host.is-animating .ci-gam-buttons { animation: ci-gam-press .42s ease-in-out 2; }
+@keyframes ci-gam-bop { 0%, 100% { transform: rotate(0) translateY(0); } 35% { transform: rotate(-5deg) translateY(-3px); } 70% { transform: rotate(4deg) translateY(0); } }
+@keyframes ci-gam-press { 0%, 100% { transform: scale(1); } 50% { transform: scale(.82); } }
+
+/* ── Impacto Social: pessoas balançam e a linha de conexão se desenha ── */
+.ci-imp-person { transform-box: fill-box; transform-origin: center bottom; }
+.ci-imp-p1 { animation-delay: -.25s; } .ci-imp-p2 { animation-delay: 0s; } .ci-imp-p3 { animation-delay: -.5s; }
+.ci-imp-link { stroke-dasharray: 5 7; stroke-dashoffset: 24; }
+.ci-host.is-animating .ci-imp-person { animation: ci-imp-bob 1.15s ease-in-out infinite; }
+.ci-host.is-animating .ci-imp-link { animation: ci-imp-connect 1s ease-out both; }
+@keyframes ci-imp-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes ci-imp-connect { to { stroke-dashoffset: 0; } }
+
+/* ── Dentro da tag: uma reação curta (1 ciclo) que termina na posição original, sem "pulo" ao acabar ── */
+.ptag .ci-host.is-animating .ci-sus-stem { animation: ci-sus-sway-once 1.4s ease-in-out both; }
+.ptag .ci-host.is-animating .ci-sus-leaf-l { animation: ci-sus-leaf-once 1.4s ease-in-out both; }
+.ptag .ci-host.is-animating .ci-sus-leaf-r { animation: ci-sus-leaf-once 1.4s ease-in-out reverse both; }
+.ptag .ci-host.is-animating .ci-imp-person { animation: ci-imp-bob 1.15s ease-in-out 1 both; }
+@keyframes ci-sus-sway-once { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-3deg); } 70% { transform: rotate(3deg); } }
+@keyframes ci-sus-leaf-once { 0%, 100% { transform: rotate(0); } 30% { transform: rotate(-6deg); } 70% { transform: rotate(6deg); } }
+
+/* Ícone na tag: círculo claro mantém as cores originais legíveis (inclusive na tag ativa, verde escura) */
+.ptag .ci-host {
+  flex: none; width: 26px; height: 26px; padding: 3px; border-radius: 50%;
+  background: rgba(255,255,255,.92); box-shadow: 0 1px 3px rgba(14,56,39,.16);
+}
+/* Ícone no card */
+.ptag-card-icon { cursor: pointer; }
+.ptag-card-icon .ci-host { width: 100%; height: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ci-host *, .ci-host *::before, .ci-host *::after { animation: none !important; transition: none !important; }
+}
