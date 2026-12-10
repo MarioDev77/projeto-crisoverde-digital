@@ -1,0 +1,228 @@
+diff --git a/src/sections/Proposito.jsx b/src/sections/Proposito.jsx
+index abdb7da..8c5f492 100644
+--- a/src/sections/Proposito.jsx
++++ b/src/sections/Proposito.jsx
+@@ -1,10 +1,111 @@
++import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+ import Reveal from '../components/Reveal.jsx';
+ import ProgressBar from '../components/ProgressBar.jsx';
+ import { propositoProblema } from '../assets';
+ 
+-const TAGS = ['Reciclagem', 'Educação', 'Sustentabilidade', 'Gamificação', 'Impacto Social'];
++/* Conteúdo dos mini cards. Edite aqui os textos de cada palavra. */
++const TAGS = [
++  {
++    id: 'reciclagem',
++    label: 'Reciclagem',
++    icon: '♻️',
++    meaning: 'É transformar o que seria lixo em matéria-prima nova. Em vez de ir para o aterro ou para a rua, papel, plástico, vidro e metal voltam para a produção.',
++    here: 'Ensinamos a separar cada resíduo do jeito certo, porque saber o que é reciclável só ajuda quando vira hábito.',
++  },
++  {
++    id: 'educacao',
++    label: 'Educação',
++    icon: '📚',
++    meaning: 'É o caminho para entender o porquê das coisas. Quem compreende o impacto das próprias escolhas decide melhor no dia a dia.',
++    here: 'Levamos educação ambiental para dentro da escola e da comunidade, com linguagem simples e exemplos do cotidiano.',
++  },
++  {
++    id: 'sustentabilidade',
++    label: 'Sustentabilidade',
++    icon: '🌱',
++    meaning: 'É usar os recursos da natureza hoje sem acabar com eles para quem vem depois. Cuidar do ambiente, da economia e das pessoas ao mesmo tempo.',
++    here: 'Cada atitude pequena, como separar o lixo ou evitar o desperdício, ajuda a deixar Crisópolis melhor para as próximas gerações.',
++  },
++  {
++    id: 'gamificacao',
++    label: 'Gamificação',
++    icon: '🎮',
++    meaning: 'É usar a lógica dos jogos, como desafios, fases e recompensas, para tornar o aprendizado mais divertido e fazer a pessoa querer continuar.',
++    here: 'Nossos jogos transformam o aprendizado sobre meio ambiente em missões e desafios práticos.',
++  },
++  {
++    id: 'impacto-social',
++    label: 'Impacto Social',
++    icon: '🤝',
++    meaning: 'É a mudança positiva que uma ação causa na vida das pessoas e na comunidade, indo além do resultado individual.',
++    here: 'Quando cada pessoa muda um hábito, a cidade inteira ganha: ruas mais limpas, mais consciência e mais união.',
++  },
++];
+ 
+ export default function Proposito() {
++  const [selectedId, setSelectedId] = useState(null); // palavra marcada (botão)
++  const [shownId, setShownId] = useState(null);         // conteúdo exibido no card
++  const [open, setOpen] = useState(false);              // card aberto ou fechado
++  const [arrowX, setArrowX] = useState(0);
++  const wrapRef = useRef(null);
++  const btnRefs = useRef({});
++  const timer = useRef(null);
++  const CLOSE_MS = 380; // tempo do card fechando antes de reabrir com o novo conteúdo
++  const shown = TAGS.find((t) => t.id === shownId) || null;
++
++  const clearTimer = () => { if (timer.current) { clearTimeout(timer.current); timer.current = null; } };
++
++  const close = useCallback(() => {
++    clearTimeout(timer.current); timer.current = null;
++    setSelectedId(null);
++    setOpen(false);
++  }, []);
++
++  const toggle = (id) => {
++    clearTimer();
++    if (selectedId === id) { close(); return; }
++    setSelectedId(id);
++    if (open) {
++      // Já tem card aberto: fecha, troca o conteúdo e abre de novo
++      setOpen(false);
++      timer.current = setTimeout(() => { setShownId(id); setOpen(true); timer.current = null; }, CLOSE_MS);
++    } else {
++      setShownId(id);
++      requestAnimationFrame(() => setOpen(true));
++    }
++  };
++
++  useEffect(() => clearTimer, []);
++
++  // Posiciona a setinha do card embaixo da palavra exibida
++  const placeArrow = useCallback(() => {
++    const btn = shownId && btnRefs.current[shownId];
++    const wrap = wrapRef.current;
++    if (!btn || !wrap) return;
++    const b = btn.getBoundingClientRect();
++    const w = wrap.getBoundingClientRect();
++    setArrowX(b.left - w.left + b.width / 2);
++  }, [shownId]);
++
++  useLayoutEffect(() => { placeArrow(); }, [placeArrow]);
++  useEffect(() => {
++    window.addEventListener('resize', placeArrow);
++    return () => window.removeEventListener('resize', placeArrow);
++  }, [placeArrow]);
++
++  // Esc fecha; clique fora fecha
++  useEffect(() => {
++    if (!selectedId) return undefined;
++    const onKey = (e) => { if (e.key === 'Escape') { btnRefs.current[selectedId]?.focus(); close(); } };
++    const onDown = (e) => { if (wrapRef.current && !wrapRef.current.contains(e.target)) close(); };
++    document.addEventListener('keydown', onKey);
++    document.addEventListener('pointerdown', onDown);
++    return () => {
++      document.removeEventListener('keydown', onKey);
++      document.removeEventListener('pointerdown', onDown);
++    };
++  }, [selectedId, close]);
++
+   return (
+     <section className="proposito" id="proposito">
+       <div className="container">
+@@ -15,10 +116,41 @@ export default function Proposito() {
+             <Reveal as="p">O <strong>CRISOVERDE DIGITAL</strong> nasceu para transformar educação ambiental em comportamento real.</Reveal>
+             <Reveal as="p">Mais do que ensinar, nosso projeto cria experiências práticas e digitais capazes de desenvolver hábitos sustentáveis e gerar impacto positivo na comunidade de Crisópolis e região.</Reveal>
+             <Reveal as="p">Acreditamos que a mudança começa quando o conhecimento encontra a experiência — e é exatamente isso que construímos: <strong>pontes entre o saber e o fazer.</strong></Reveal>
+-            <Reveal className="proposito-tags">
+-              {TAGS.map((tag) => (
+-                <span key={tag} className="ptag"> {tag}</span>
+-              ))}
++            <Reveal className="proposito-tags-wrap">
++              <div ref={wrapRef}>
++                <div className="proposito-tags" role="group" aria-label="Conceitos do projeto. Clique para ver o significado.">
++                  {TAGS.map((tag) => (
++                    <button
++                      key={tag.id}
++                      ref={(el) => { btnRefs.current[tag.id] = el; }}
++                      type="button"
++                      className="ptag"
++                      aria-expanded={selectedId === tag.id}
++                      aria-controls="ptag-panel"
++                      onClick={() => toggle(tag.id)}
++                    >
++                      {tag.label}
++                    </button>
++                  ))}
++                </div>
++                <div className={`ptag-panel${open ? ' is-open' : ''}`} id="ptag-panel" role="region" aria-label={shown ? `Significado de ${shown.label}` : undefined} aria-hidden={!open}>
++                  <div className="ptag-panel-inner">
++                    {shown && (
++                      <div className="ptag-card" style={{ '--arrow-x': `${arrowX}px` }}>
++                        <div className="ptag-card-body">
++                          <div className="ptag-card-head">
++                            <span className="ptag-card-icon" aria-hidden="true">{shown.icon}</span>
++                            <h3>{shown.label}</h3>
++                            <button type="button" className="ptag-close" onClick={close} aria-label="Fechar explicação" tabIndex={open ? 0 : -1}>×</button>
++                          </div>
++                          <p>{shown.meaning}</p>
++                          <p className="ptag-here"><strong>No Crisoverde:</strong> {shown.here}</p>
++                        </div>
++                      </div>
++                    )}
++                  </div>
++                </div>
++              </div>
+             </Reveal>
+             <Reveal as="a" href="#jogos" className="proposito-cta">Ver os jogos <span aria-hidden="true">→</span></Reveal>
+           </div>
+diff --git a/src/styles/style.css b/src/styles/style.css
+index 69f4de5..9c72eab 100644
+--- a/src/styles/style.css
++++ b/src/styles/style.css
+@@ -625,6 +625,60 @@ section:not(.hero) .btn-primary:hover { background: #135939; }
+   .ptag:hover, .ptag:active { transform: none; }
+ }
+ 
++/* Tags clicáveis: viram botões e abrem um mini card explicativo */
++button.ptag { font-family: inherit; line-height: 1.4; cursor: pointer; }
++.ptag[aria-expanded="true"] {
++  background: var(--green-mid); color: #fff; border-color: var(--green-mid);
++  box-shadow: 0 6px 16px rgba(23,107,69,.3);
++}
++.ptag-panel {
++  display: grid; grid-template-rows: 0fr; opacity: 0;
++  transition: grid-template-rows .38s var(--ease-out), opacity .3s ease, margin-top .38s var(--ease-out);
++  margin-top: 0;
++}
++.ptag-panel.is-open { grid-template-rows: 1fr; opacity: 1; margin-top: 18px; }
++.ptag-panel-inner { overflow: hidden; min-height: 0; padding: 10px 2px 6px; margin: -10px -2px -6px; }
++.ptag-card {
++  position: relative; background: #fff;
++  border: 1px solid rgba(23,107,69,.18); border-left: 4px solid var(--green-mid);
++  border-radius: 16px; padding: 20px 22px;
++  box-shadow: 0 14px 32px rgba(14,56,39,.12);
++  transform: translateY(-10px) scaleY(.88); transform-origin: top center;
++  transition: transform .38s var(--ease-out);
++}
++.ptag-panel.is-open .ptag-card { transform: none; transition: transform .5s cubic-bezier(.34,1.45,.64,1); }
++.ptag-card::before {
++  content: ""; position: absolute; top: -8px; left: var(--arrow-x, 40px);
++  width: 14px; height: 14px; background: #fff; transform: translateX(-50%) rotate(45deg);
++  border-top: 1px solid rgba(23,107,69,.18); border-left: 1px solid rgba(23,107,69,.18);
++  transition: left .35s var(--ease-out);
++}
++.ptag-card-body { animation: ptagFade .4s var(--ease-out); }
++@keyframes ptagFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
++.ptag-card-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
++.ptag-card-icon {
++  display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
++  background: var(--green-soft); font-size: 1.05rem;
++}
++.ptag-card h3 { font-family: var(--font-display); font-size: 1.25rem; color: var(--green-deep); margin: 0; flex: 1; }
++.ptag-close {
++  width: 32px; height: 32px; border-radius: 50%; border: 0; background: transparent;
++  font-size: 1.5rem; line-height: 1; color: var(--gray-mid); cursor: pointer;
++  transition: background-color .2s ease, color .2s ease;
++}
++.ptag-close:hover { background: var(--green-soft); color: var(--green-mid); }
++.ptag-close:focus-visible { outline: 2px solid var(--green-mid); outline-offset: 2px; }
++.proposito-text .ptag-card p { font-size: .95rem; line-height: 1.65; margin-bottom: 10px; color: #3f4a43; }
++.proposito-text .ptag-card .ptag-here {
++  margin: 12px 0 0; padding: 10px 14px; border-radius: 10px;
++  background: var(--green-soft); color: var(--green-deep);
++}
++.proposito-text .ptag-card .ptag-here strong { color: var(--green-mid); }
++@media (prefers-reduced-motion: reduce) {
++  .ptag-panel, .ptag-card, .ptag-card::before { transition: opacity .2s ease; }
++  .ptag-card-body { animation: none; }
++}
++
+ /* Paradoxo card — bloco editorial, não dashboard */
+ .paradoxo-card {
+   background: var(--green-deep);

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './styles/style.css';
 import './styles/intro.css';
 import './styles/glass.css';
+import './styles/category-icons.css';
 import './styles/cookies.css';
 import App from './App.jsx';
 import CookiePolicy from './pages/CookiePolicy.jsx';

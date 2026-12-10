@@ -1,0 +1,61 @@
+/* Ícones das categorias (Propósito): animações dos SVGs originais, com nomes prefixados "ci-"
+   para não colidir com outras animações do site. Disparam por hover, hover na tag ou .is-animating. */
+.ci-host { display: inline-flex; line-height: 0; }
+.ci-host svg { width: 100%; height: 100%; display: block; overflow: visible; }
+
+/* gatilho comum */
+:is(.ci-host:hover, .ci-host.is-animating, .ptag:hover .ci-host, .ptag:focus-visible .ci-host) .ci-rec-arrows { animation: ci-spin .85s cubic-bezier(.2,.75,.25,1) both; }
+.ci-rec-arrows { transform-origin: 64px 64px; }
+.ci-rec-spark { opacity: 0; transform-origin: center; }
+:is(.ci-host:hover, .ci-host.is-animating, .ptag:hover .ci-host, .ptag:focus-visible .ci-host) .ci-rec-spark { animation: ci-spark .65s ease-out both; }
+@keyframes ci-spin { to { transform: rotate(360deg) } }
+@keyframes ci-spark { 0% { opacity: 0; transform: scale(.3) } 45% { opacity: 1; transform: scale(1.15) } 100% { opacity: 0; transform: scale(.8) } }
+
+/* educação: páginas viram em torno da lombada (x=64) */
+.ci-edu-right, .ci-edu-left { transform-origin: 64px 60px; }
+:is(.ci-host:hover, .ci-host.is-animating, .ptag:hover .ci-host, .ptag:focus-visible .ci-host) .ci-edu-right { animation: ci-turn-r 1.15s ease-in-out both; }
+:is(.ci-host:hover, .ci-host.is-animating, .ptag:hover .ci-host, .ptag:focus-visible .ci-host) .ci-edu-left { animation: ci-turn-l 1.15s ease-in-out both; }
+@keyframes ci-turn-r { 0%, 100% { transform: perspective(260px) rotateY(0) } 45%, 70% { transform: perspective(260px) rotateY(-145deg) } }
+@keyframes ci-turn-l { 0%, 100% { transform: perspective(260px) rotateY(0) } 45%, 70% { transform: perspective(260px) rotateY(145deg) } }
+
+/* sustentabilidade: brisa contínua enquanto ativo */
+.ci-sus-stem { transform-origin: 64px 108px; }
+.ci-sus-leaf-l { transform-origin: 62px 65px; }
+.ci-sus-leaf-r { transform-origin: 67px 49px; }
+:is(.ci-host:hover, .ci-host.is-animating, .ptag:hover .ci-host, .ptag:focus-visible .ci-host) .ci-sus-stem { animation: ci-sway 2.4s ease-in-out infinite alternate; }
+:is(.ci-host:hover, .ci-host.is-animating, .ptag:hover .ci-host, .ptag:focus-visible .ci-host) .ci-sus-leaf-l { animation: ci-leaf-l 2.4s ease-in-out infinite alternate; }
+:is(.ci-host:hover, .ci-host.is-animating, .ptag:hover .ci-host, .ptag:focus-visible .ci-host) .ci-sus-leaf-r { animation: ci-leaf-r 2.4s ease-in-out infinite alternate; }
+@keyframes ci-sway { from { transform: rotate(-3deg) } to { transform: rotate(3deg) } }
+@keyframes ci-leaf-l { from { transform: rotate(-5deg) } to { transform: rotate(7deg) } }
+@keyframes ci-leaf-r { from { transform: rotate(6deg) } to { transform: rotate(-7deg) } }
+
+/* gamificação: controle inclina e botões pressionam */
+.ci-gam-controller { transform-origin: 64px 66px; }
+.ci-gam-buttons { transform-origin: 87px 61px; }
+:is(.ci-host:hover, .ci-host.is-animating, .ptag:hover .ci-host, .ptag:focus-visible .ci-host) .ci-gam-controller { animation: ci-bop .55s ease-in-out 2; }
+:is(.ci-host:hover, .ci-host.is-animating, .ptag:hover .ci-host, .ptag:focus-visible .ci-host) .ci-gam-buttons { animation: ci-press .42s ease-in-out 2; }
+@keyframes ci-bop { 0%, 100% { transform: rotate(0) translateY(0) } 35% { transform: rotate(-5deg) translateY(-3px) } 70% { transform: rotate(4deg) translateY(0) } }
+@keyframes ci-press { 0%, 100% { transform: scale(1) } 50% { transform: scale(.82) } }
+
+/* impacto social: pessoas balançam e a linha de conexão se desenha */
+.ci-imp-person { transform-box: fill-box; transform-origin: center bottom; }
+.ci-imp-p1 { animation-delay: -.25s } .ci-imp-p2 { animation-delay: 0s } .ci-imp-p3 { animation-delay: -.5s }
+.ci-imp-link { stroke-dasharray: 5 7; stroke-dashoffset: 24; }
+:is(.ci-host:hover, .ci-host.is-animating, .ptag:hover .ci-host, .ptag:focus-visible .ci-host) .ci-imp-person { animation: ci-bob 1.15s ease-in-out infinite; }
+:is(.ci-host:hover, .ci-host.is-animating, .ptag:hover .ci-host, .ptag:focus-visible .ci-host) .ci-imp-link { animation: ci-connect 1s ease-out both; }
+@keyframes ci-bob { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-5px) } }
+@keyframes ci-connect { to { stroke-dashoffset: 0 } }
+
+/* Ícone dentro da tag: círculo claro para manter as cores originais legíveis, também com a tag ativa (verde escura) */
+.ptag .ci-host {
+  flex: none; width: 26px; height: 26px; padding: 3px; border-radius: 50%;
+  background: rgba(255,255,255,.92); box-shadow: 0 1px 3px rgba(14,56,39,.16);
+}
+
+/* Ícone no card: tile claro, igual ao mockup */
+.ptag-card-icon .ci-host { width: 100%; height: 100%; }
+.ptag-card-icon { cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ci-host *, .ci-host *::before, .ci-host *::after { animation: none !important; transition: none !important; }
+}

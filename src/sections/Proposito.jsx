@@ -17,7 +17,6 @@ export default function Proposito() {
             <Reveal className="proposito-tags-reveal">
               <TagCards />
             </Reveal>
-            <Reveal as="a" href="#jogos" className="proposito-cta">Ver os jogos <span aria-hidden="true">→</span></Reveal>
           </div>
           <Reveal className="proposito-visual delay-2">
             <figure className="proposito-fig">
