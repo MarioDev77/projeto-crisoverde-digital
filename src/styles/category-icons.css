@@ -11,12 +11,15 @@
 @keyframes ci-spin { to { transform: rotate(360deg) } }
 @keyframes ci-spark { 0% { opacity: 0; transform: scale(.3) } 45% { opacity: 1; transform: scale(1.15) } 100% { opacity: 0; transform: scale(.8) } }
 
-/* educação: páginas viram em torno da lombada (x=64) */
-.ci-edu-right, .ci-edu-left { transform-origin: 64px 60px; }
-:is(.ci-host:hover, .ci-host.is-animating, .ptag:hover .ci-host, .ptag:focus-visible .ci-host) .ci-edu-right { animation: ci-turn-r 1.15s ease-in-out both; }
-:is(.ci-host:hover, .ci-host.is-animating, .ptag:hover .ci-host, .ptag:focus-visible .ci-host) .ci-edu-left { animation: ci-turn-l 1.15s ease-in-out both; }
-@keyframes ci-turn-r { 0%, 100% { transform: perspective(260px) rotateY(0) } 45%, 70% { transform: perspective(260px) rotateY(-145deg) } }
-@keyframes ci-turn-l { 0%, 100% { transform: perspective(260px) rotateY(0) } 45%, 70% { transform: perspective(260px) rotateY(145deg) } }
+/* educação: a folha inteira da direita (contorno, preenchimento e linhas) vira em torno da lombada */
+.ci-edu-flip { transform-box: view-box; transform-origin: 50% 55%; will-change: transform; }
+:is(.ci-host:hover, .ci-host.is-animating, .ptag:hover .ci-host, .ptag:focus-visible .ci-host) .ci-edu-flip { animation: ci-turn-page 1.25s cubic-bezier(.45,.05,.2,1) both; }
+@keyframes ci-turn-page {
+  0%, 100% { transform: perspective(460px) rotateY(0deg); }
+  38%      { transform: perspective(460px) rotateY(-72deg); }
+  58%, 70% { transform: perspective(460px) rotateY(-165deg); }
+  88%      { transform: perspective(460px) rotateY(-28deg); }
+}
 
 /* sustentabilidade: brisa contínua enquanto ativo */
 .ci-sus-stem { transform-origin: 64px 108px; }

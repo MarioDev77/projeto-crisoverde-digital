@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 /* Ícones animáveis das 5 categorias (SVGs originais do pacote crisoverde-svg-icons,
    mesmas formas, cores e animações). Inline para permitir controle por hover, clique e estado ativo.
    As animações ficam em src/styles/category-icons.css e disparam por:
@@ -21,18 +23,44 @@ const ICONS = {
       </g>
     </>
   ),
-  educacao: (
+  /* Livro (versão revisada): a folha inteira da direita vira em torno da lombada, levando desenho e linhas.
+     Recebe um id único por instância para os gradientes não colidirem (tag + card exibem o ícone ao mesmo tempo). */
+  educacao: (uid) => (
     <>
-      <path d="M13 29c18-8 34-5 51 7v76c-17-12-33-15-51-7V29Z" fill="#D8F7E2" stroke="#087A3D" strokeWidth="5" strokeLinejoin="round" />
-      <path d="M115 29c-18-8-34-5-51 7v76c17-12 33-15 51-7V29Z" fill="#B9EBC9" stroke="#087A3D" strokeWidth="5" strokeLinejoin="round" />
-      <g className="ci-edu-left" stroke="#29965A" strokeWidth="4" strokeLinecap="round">
-        <path d="M25 46c10-3 19-1 28 4M25 60c10-3 19-1 28 4M25 74c10-3 19-1 28 4" />
+      <defs>
+        <linearGradient id={`${uid}-lp`} x1="14" y1="30" x2="63" y2="110" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#E9FAEE" />
+          <stop offset="1" stopColor="#C8F0D4" />
+        </linearGradient>
+        <linearGradient id={`${uid}-rp`} x1="64" y1="28" x2="115" y2="111" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#DDF7E5" />
+          <stop offset="1" stopColor="#AEE5C1" />
+        </linearGradient>
+      </defs>
+      <path d="M13 29.5C30.5 22.5 47.5 25.5 64 37.2V111C47 99.5 30 96.5 13 104V29.5Z" fill={`url(#${uid}-lp)`} stroke="#087A3D" strokeWidth="4.5" strokeLinejoin="round" />
+      <path d="M115 29.5C97.5 22.5 80.5 25.5 64 37.2V111C81 99.5 98 96.5 115 104V29.5Z" fill="#EAF9EE" stroke="#5CB77D" strokeWidth="3" strokeLinejoin="round" />
+      <g stroke="#91D4A7" strokeWidth="3.3" strokeLinecap="round" opacity=".8">
+        <path d="M103 48C94 45 83 46 74 51" />
+        <path d="M103 63C94 60 83 61 74 66" />
+        <path d="M103 78C94 75 83 76 74 81" />
       </g>
-      <g className="ci-edu-right" stroke="#29965A" strokeWidth="4" strokeLinecap="round">
-        <path d="M103 46c-10-3-19-1-28 4M103 60c-10-3-19-1-28 4M103 74c-10-3-19-1-28 4" />
+      <g className="ci-edu-flip">
+        <path d="M115 29.5C97.5 22.5 80.5 25.5 64 37.2V111C81 99.5 98 96.5 115 104V29.5Z" fill={`url(#${uid}-rp)`} stroke="#087A3D" strokeWidth="4.5" strokeLinejoin="round" />
+        <g stroke="#29965A" strokeWidth="4" strokeLinecap="round">
+          <path d="M103 48C94 45 83 46 74 51" />
+          <path d="M103 63C94 60 83 61 74 66" />
+          <path d="M103 78C94 75 83 76 74 81" />
+        </g>
+        <path d="M109 34C96 30 82 32 69 40" stroke="#F4FFF6" strokeWidth="2.5" strokeLinecap="round" opacity=".85" />
       </g>
-      <path d="M64 36v77" stroke="#087A3D" strokeWidth="5" strokeLinecap="round" />
-      <path d="m17 18 4 8 8 4-8 4-4 8-4-8-8-4 8-4 4-8Z" fill="#F2C94C" />
+      <g stroke="#29965A" strokeWidth="4" strokeLinecap="round">
+        <path d="M25 48C34 45 45 46 54 51" />
+        <path d="M25 63C34 60 45 61 54 66" />
+        <path d="M25 78C34 75 45 76 54 81" />
+      </g>
+      <path d="M64 37V111" stroke="#087A3D" strokeWidth="5" strokeLinecap="round" />
+      <path d="M19 107C35 102 49 105 64 115C79 105 93 102 109 107" stroke="#087A3D" strokeWidth="3.5" strokeLinecap="round" opacity=".75" />
+      <path d="M17 13L21 22L30 26L21 30L17 39L13 30L4 26L13 22L17 13Z" fill="#F2C94C" />
     </>
   ),
   sustentabilidade: (
@@ -76,8 +104,10 @@ const ICONS = {
 /* `playing` liga a animação (is-animating); `replayKey` remonta o ícone para reiniciar as animações de uma só execução.
    O ícone é decorativo: o rótulo da categoria já está no texto ao lado. */
 export default function CategoryIcon({ name, playing = false, replayKey = 0, className = '' }) {
-  const art = ICONS[name];
-  if (!art) return null;
+  const uid = useId().replace(/:/g, '');
+  const raw = ICONS[name];
+  if (!raw) return null;
+  const art = typeof raw === 'function' ? raw(`ci-${uid}`) : raw;
   return (
     <span key={replayKey} className={`ci-host ci-${name}${playing ? ' is-animating' : ''} ${className}`.trim()}>
       <svg viewBox="0 0 128 128" fill="none" aria-hidden="true" focusable="false">{art}</svg>
